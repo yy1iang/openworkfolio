@@ -1,0 +1,7 @@
+.env*
+.dev.vars*
+_site/
+.DS_Store
+*.zip
+*.pdf
+*.log

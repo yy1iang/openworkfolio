@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>OpenWorkfolio · Résumé editor</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="export-menu file-menu">
+          <button type="button" class="btn back-btn" id="files" aria-label="OpenWorkfolio" aria-haspopup="true" aria-expanded="false">
+            <svg class="wordmark" viewBox="70 10 500 90" width="175" height="32" aria-hidden="true" focusable="false">
+              <text x="320" y="78" text-anchor="middle"
+                  font-family="Inter, 'SF Pro Display', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+                  font-size="64" letter-spacing="-1.6">
+              <tspan font-weight="300" fill="#2F6BFF">Open</tspan><tspan font-weight="800" fill="#0F172A">Workfol</tspan><tspan font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-weight="700" fill="#2F6BFF" letter-spacing="0" dx="2">io</tspan>
+            </text>
+            </svg>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="export-menu-list" role="menu" aria-labelledby="files">
+            <button class="menu-item" id="btn-new" data-i18n="public.blank"></button>
+            <button class="menu-item" id="btn-load" data-i18n="public.import"></button>
+            <button class="menu-item" id="btn-backup" data-i18n="public.copy"></button>
+            <button class="menu-item" id="btn-sample" data-i18n="public.sample"></button>
+            <button class="menu-item danger" id="btn-clear" data-i18n="public.reset"></button>
+          </div>
+        </div>
+        <div class="doc-identity editor-only">
+          <span id="doc-title-name" class="doc-title-name"></span>
+          <input id="doc-label-input" class="doc-label-input" type="text" autocomplete="off" maxlength="80" placeholder="Add variant label (e.g. target role)…" data-i18n-placeholder="editor.labelPlaceholder" />
+          <span id="save-indicator" class="save-indicator" data-state="saved" data-i18n="public.tab"></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="group editor-only studio-actions">
+          <button id="btn-undo" class="btn icon-text-btn" type="button" disabled title="Undo" data-i18n-title="toolbar.undo" aria-label="Undo">
+            <span aria-hidden="true">↶</span>
+            <span class="hide-narrow" data-i18n="toolbar.undo">Undo</span>
+          </button>
+          <button id="btn-redo" class="btn icon-text-btn" type="button" disabled title="Redo" data-i18n-title="toolbar.redo" aria-label="Redo">
+            <span aria-hidden="true">↷</span>
+            <span class="hide-narrow" data-i18n="toolbar.redo">Redo</span>
+          </button>
+          <button id="btn-library" class="btn" type="button" data-i18n="library.title">Project Library</button>
+          <button id="btn-tailor" class="btn primary btn-with-icon" type="button" title="Tailor this CV to a job description" data-i18n-title="toolbar.tailorTitle">
+            <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M4.2 9.8 Q5.1 13 8.2 13.8 Q5.1 14.6 4.2 17.8 Q3.3 14.6 .2 13.8 Q3.3 13 4.2 9.8 Z"/>
+              <path d="M8 3.2 Q8.6 5.4 10.8 6 Q8.6 6.6 8 8.8 Q7.4 6.6 5.2 6 Q7.4 5.4 8 3.2 Z"/>
+              <path d="M20.9 1.3 C21.9 .7 23.3 2.1 22.7 3.1 L18.3 9.9 C17.7 10.8 17 11.6 16.1 12.3 L13.1 9.3 C13.8 8.4 14.6 7.7 15.5 7.1 Z"/>
+              <path d="M12.6 10.4 C14.7 11.2 16.3 13 16.5 15 C16.7 17.3 15 19.1 12.3 19.5 C10.5 19.8 8.7 19.6 7.3 19.1 C6.7 18.9 6.6 18.2 7.1 17.8 C9 16.1 9.2 13.6 10.5 11.6 C11 10.8 11.9 10.2 12.6 10.4 Z"/>
+            </svg>
+            <span data-i18n="toolbar.tailor">Tailor</span>
+          </button>
+          <div class="export-menu">
+            <button id="btn-export-menu" class="btn export-trigger" type="button" aria-haspopup="true" aria-expanded="false"><span data-i18n="toolbar.export">Export</span><span class="caret" aria-hidden="true">▾</span></button>
+            <div class="export-menu-list" role="menu" aria-labelledby="btn-export-menu">
+              <button id="btn-pdf" class="menu-item" type="button" role="menuitem">PDF</button>
+              <button id="btn-docx" class="menu-item" type="button" role="menuitem">Word (.docx)</button>
+              <button id="btn-svg" class="menu-item" type="button" role="menuitem">SVG</button>
+              <button id="btn-eps" class="menu-item" type="button" role="menuitem">EPS</button>
+              <button id="btn-png" class="menu-item" type="button" role="menuitem">PNG</button>
+              <button id="btn-print" class="menu-item" type="button" role="menuitem" data-i18n="toolbar.print">Print</button>
+              <button id="btn-save" class="menu-item" type="button" role="menuitem" data-i18n="toolbar.json">JSON backup</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group utility-actions">
+          <span id="font-pie" class="font-pie" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle class="pie-track" cx="10" cy="10" r="8"/>
+              <circle class="pie-arc" cx="10" cy="10" r="8"/>
+              <g class="pie-done">
+                <circle cx="10" cy="10" r="9"/>
+                <path d="M6.2 10.6 L9 13.3 L14 7.5"/>
+              </g>
+            </svg>
+            <span id="font-pie-tip" class="font-pie-tip"></span>
+          </span>
+
+          <div id="account-menu" class="account-menu">
+            <button id="btn-account-menu" class="btn account-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Workspace settings" data-i18n-aria="toolbar.account" data-i18n-title="toolbar.accountTitle">
+              <span class="account-dot" aria-hidden="true"></span>
+              <span id="account-name" data-i18n="toolbar.account">Workspace</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="account-popover" role="menu" aria-labelledby="btn-account-menu">
+              <div class="account-row">
+                <span class="account-row-label" data-i18n="toolbar.themeLabel">Theme</span>
+                <button id="btn-theme" class="btn ghost compact-btn" type="button" data-i18n="toolbar.themeDark">Dark Studio</button>
+              </div>
+              <div class="account-row">
+                <span class="account-row-label" data-i18n="toolbar.languageLabel">Language</span>
+                <button id="btn-language" class="btn ghost compact-btn language-switch" type="button" title="Switch interface to Chinese">中文</button>
+              </div>
+              <div class="account-divider"></div>
+              <button class="menu-item" id="privacy">Privacy</button>
+            </div>
+          </div>
+        </div>
+        <input id="file-load" autocomplete="off" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="editor-pane" aria-label="Editor workspace">
+        <div class="pane-tabs" role="tablist">
+          <button id="tab-content" class="pane-tab active" type="button" role="tab" aria-selected="true" data-i18n="pane.content">Content</button>
+          <button id="tab-design" class="pane-tab" type="button" role="tab" aria-selected="false" data-i18n="pane.design">Design</button>
+          <button id="tab-preview" class="pane-tab" type="button" role="tab" data-i18n="public.preview"></button>
+        </div>
+        <div id="content-pane" class="content-pane">
+          <nav id="section-outline" class="section-outline" aria-label="Sections" data-i18n-aria="outline.title"></nav>
+          <section id="form" class="form" aria-label="CV content" data-i18n-aria="aria.form"></section>
+        </div>
+
+        <section id="design-pane" class="design-pane" aria-label="Design" data-i18n-aria="pane.design" hidden></section>
+        <div id="tailor-drawer-host" class="tailor-drawer-host" hidden></div>
+      </section>
+
+      <div id="layout-divider" class="layout-divider" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to reset" data-i18n-title="sidebar.resize">
+        <button id="btn-form-toggle" class="divider-toggle" type="button" aria-expanded="true" title="Hide the form panel" data-i18n-title="sidebar.collapse"></button>
+      </div>
+
+      <section class="preview-wrap" aria-label="Preview" data-i18n-aria="aria.preview">
+        <div class="canvas-header">
+          <span data-i18n="canvas.clickHint">Click any block on the sheet to jump to its form field</span>
+          <span id="canvas-top-meta" class="canvas-top-meta"></span>
+        </div>
+        <div id="preview" class="preview"></div>
+        <div id="canvas-bar" class="canvas-bar">
+          <div class="canvas-zoom-group" role="group" aria-label="Zoom">
+            <button class="canvas-zoom-btn active" type="button" data-zoom="fit" data-i18n="canvas.fit">Fit</button>
+            <button class="canvas-zoom-btn" type="button" data-zoom="0.75">75%</button>
+            <button class="canvas-zoom-btn" type="button" data-zoom="1">100%</button>
+            <button class="canvas-zoom-btn" type="button" data-zoom="1.25">125%</button>
+          </div>
+          <span class="canvas-sep" aria-hidden="true"></span>
+          <button id="page-budget" class="page-budget" type="button"></button>
+          <span id="canvas-meta" class="canvas-meta"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="icp-footer">
+      <span data-i18n="public.notice"></span>
+        </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="dialog" class="dialog-backdrop" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-describedby="dialog-msg">
+        <p id="dialog-msg" class="dialog-msg"></p>
+        <div class="dialog-actions">
+          <button id="dialog-cancel" class="btn" type="button">Cancel</button>
+          <button id="dialog-confirm" class="btn dialog-danger" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="modal"><div id="dialogBody"></div></dialog>
+    <noscript>Enable JavaScript to edit your résumé in this tab.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
