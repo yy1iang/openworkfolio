@@ -1,4 +1,6 @@
-import {SECTION_SCHEMAS, fromJSON, uid, empty, keywords} from './model.js';
+import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js';
+import {setupStorage} from './storage-ui.js';
+import {serializeCV,readCV} from './storage.js';
 import {sample} from './sample.js';
 import {assist} from './ai.js';
 import {openProjects, clearProjects} from './projects.js';
@@ -28,13 +30,14 @@ let state = sampleData();
 let demo = true;
 let generation = 0;
 let editorTab = 'content';
-let previewCanvas;
+let previewCanvas, storage;
 const history = createHistory(50);
 const commitHistory = debounce(() => {
   history.push(state);
   syncHistoryButtons();
 }, 350);
 function pushDebouncedHistory() {
+  storage.changed();
   $('btn-undo').disabled = false;
   $('btn-redo').disabled = true;
   commitHistory();
@@ -74,6 +77,7 @@ function applyShellLocale() {
   button.setAttribute('aria-label', t('toolbar.switchLanguage'));
   $('privacy').textContent = label('Privacy', '隐私说明');
   previewCanvas?.refreshLabels();
+  storage?.sync();
 }
 function currentDoc(data = state) {
   const target = data && data.meta ? data : state;
@@ -100,6 +104,7 @@ const onEdit = () => {
 };
 
 function onStructure(recordHistory = true) {
+  storage.changed();
   if (recordHistory) {
     history.push(state);
     syncHistoryButtons();
@@ -113,6 +118,7 @@ function onStructure(recordHistory = true) {
 function applyHistorySnapshot(snap) {
   if (!snap) return;
   state = snap;
+  storage.changed();
   syncDocIdentity();
   syncHistoryButtons();
   buildForm();
@@ -928,6 +934,11 @@ function init() {
     onJumpToSrc: jumpToSrc,
   });
 
+  storage = setupStorage({
+    getCV:()=>state, reset, slug, flash, clearTab, confirm:confirmDialog,
+    downloadJSON:saveJSON, thumbnail:doc=>docToPages(currentDoc(doc))[0],
+    freezeSample:()=>{demo=false;}
+  });
   applyShellLocale();
   initMenus();
   initLayoutDivider();
@@ -961,7 +972,7 @@ function init() {
   $('btn-eps').addEventListener('click', exportEPS);
   $('btn-png').addEventListener('click', exportPNG);
   $('btn-print').addEventListener('click', printDoc);
-  $('btn-save').addEventListener('click', saveJSON);
+  $('btn-save').addEventListener('click', storage.backup);
   $('btn-sample').addEventListener('click', loadSample);
   $('btn-clear').addEventListener('click', clearAll);
   $('btn-tailor').addEventListener('click', openTailor);
@@ -990,7 +1001,6 @@ function init() {
     setEditorTab(editorTab);
   });
   $('btn-new').onclick = () => replaceWith(empty());
-  $('btn-backup').onclick = saveJSON;
   $('btn-load').onclick = () => $('file-load').click();
   $('file-load').onchange = async e => {
     const file=e.target.files[0];
@@ -998,20 +1008,19 @@ function init() {
     if (!file) return;
     const run=generation;
     try {
-      if(file.size>2000000) throw Error();
-      const doc=fromJSON(await file.text());
+      const {doc}=await readCV(file);
       if (run===generation) await replaceWith(doc);
     } catch {
       flash(label('Use a valid résumé JSON under 2 MB.','请选择 2 MB 以下的有效简历 JSON 文件。'));
     }
   };
-  $('privacy').onclick=()=>dialog(label('This tab only','仅此标签页'),
-    node('p','',t('public.notice')),
-    node('p','',label('No login or autosave. The project list and undo history are temporary. Your downloaded files stay on your device.','无需登录，不自动保存。项目列表与撤销记录仅在当前页面有效。下载的文件保留在设备上。')),
+  $('privacy').onclick=()=>dialog(label('Privacy','隐私说明'),
+    node('p','',label('Each visit starts private. Browser autosave and file saving are optional. Projects outside the CV and undo history stay in this tab.','每次访问默认开启私密会话。可选择浏览器或本地文件保存。简历之外的项目及撤销历史仅保留在当前标签页。')),
+    node('p','',label('Browser CVs are unencrypted and shared with pages on this same origin. Use Storage & CVs to delete them. Delete downloaded files separately on your device.','浏览器简历未加密，同源页面可以访问。请在“存储与简历”中删除它们。下载的文件需在设备上另行删除。')),
     node('p','',label('Editing and exports run in this browser. Only the text and optional job description you review and send go to Cloudflare Workers AI.','编辑和导出均在浏览器中完成。仅您核对并主动发送的文字和岗位描述会提交给 Cloudflare Workers AI。')));
   document.addEventListener('keydown',e=>{
     if ((!e.ctrlKey && !e.metaKey) || $('modal').open || document.querySelector('.dialog-backdrop:not([hidden])') || activeTailor) return;
-    if(e.key.toLowerCase()==='s'){ e.preventDefault(); saveJSON(); }
+    if(e.key.toLowerCase()==='s'){ e.preventDefault(); storage.save(); }
     if(e.key.toLowerCase()==='z' && !e.target.closest('input, textarea, select, [contenteditable]')) {
       e.preventDefault();
       if(e.shiftKey) redoDoc(); else undoDoc();
@@ -1026,6 +1035,7 @@ function init() {
   document.fonts.onloadingdone=fontsReady;
   document.fonts.onloading=()=>{$('font-pie').classList.remove('done');};
   window.addEventListener('pagehide',()=>{
+    storage.detach();
     $('dialog-cancel').click();
     close();
     clearProjects();
@@ -1079,24 +1089,27 @@ function reset(next,example=false){
   $('form').scrollTop=0;
   document.querySelector('.preview-wrap').scrollTop=0;
 }
-async function replaceWith(doc,example=false){
-  if (await confirmDialog(label('Replace this résumé? Download a JSON copy first to keep your changes.','替换当前简历？若需保留，请先下载 JSON 备份。'),label('Replace','替换'))) reset(doc,example);
-}
+function replaceWith(doc,example=false){return storage.replace(doc,example);}
 function loadSample(){return replaceWith(sampleData(),true);}
+function clearTab(){
+  clearProjects();
+  reset(empty());
+}
 async function clearAll(){
-  if (await confirmDialog(label('Clear the résumé, projects and history from this tab?','清空此标签页的简历、项目和历史记录？'),t('toolbar.clear'))) {
-    clearProjects();
-    reset(empty());
+  if (await confirmDialog(label('Clear the CV, projects and history in this tab? Saved copies will remain.','清空当前标签页的简历、项目和历史记录？已保存的副本仍会保留。'),t('toolbar.clear')) && await storage.leave()) {
+    storage.detach();
+    clearTab();
   }
 }
 function saveJSON(){
-  const data=JSON.stringify(state,null,2);
   try {
-    if (new Blob([data]).size>2000000) throw Error();
-    fromJSON(data);
-    download(data,slug()+'.json','application/json');
+    download(serializeCV(state),slug()+'.json','application/json');
     flash(t('export.jsonDone'));
-  } catch {flash(label('Shorten the résumé or remove its photo before saving.','请缩短简历或移除照片后再保存。'));}
+    return true;
+  } catch {
+    flash(label('Shorten the résumé or remove its photo before saving.','请缩短简历或移除照片后再保存。'));
+    return false;
+  }
 }
 function printDoc(){
   const style=el('style',{},'@page{size:'+state.meta.pageSize+';margin:0}');

@@ -3,14 +3,11 @@
 
 const STRINGS = {
   en: {
-    'public.tab': 'This tab only',
-    'public.notice': 'Download before refreshing or closing. Changes stay in memory only.',
     'public.files': 'Files',
     'public.blank': 'Start blank',
     'public.sample': 'Load example',
     'public.import': 'Open résumé JSON',
-    'public.copy': 'Download editable JSON',
-    'public.reset': 'Clear everything',
+    'public.reset': 'Clear this tab',
     'public.preview': 'Preview',
     "library.title": "Project Library",
     "library.close": "Close",
@@ -251,14 +248,11 @@ const STRINGS = {
     'tailor.close': 'Back to editor',
   },
   zh: {
-    'public.tab': '仅此标签页',
-    'public.notice': '编辑内容只保留在内存中，刷新或关闭前请下载。',
     'public.files': '文件',
     'public.blank': '新建空白简历',
     'public.sample': '加载示例',
     'public.import': '打开简历 JSON',
-    'public.copy': '下载可编辑 JSON',
-    'public.reset': '清空全部内容',
+    'public.reset': '清空当前标签页',
     'public.preview': '预览',
     "library.title": "项目库",
     "library.close": "关闭",
