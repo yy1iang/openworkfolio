@@ -20,7 +20,7 @@ test('Worker allows only explicit, bounded, same-site calls through the limiter'
   let calls=0;
   const mock={...env,AI:{run:async(model,input)=>{
     calls++;
-    assert.match(model,/^@cf\/mistralai\//);
+    assert.equal(model,'@cf/google/gemma-4-26b-a4b-it');
     assert.deepEqual(JSON.parse(input.messages[1].content),payload);
     return {response:' 改进原型设计 '};
   }}};
@@ -28,7 +28,9 @@ test('Worker allows only explicit, bounded, same-site calls through the limiter'
     [request({},'OPTIONS'),204],[request({},'GET'),405],[request(payload,'POST','https://other.github.io'),403],
     [request(payload,'POST','null'),403],[request(payload,'POST',origin,'/edit?name=A'),404],
     [request('bad'),400],[request('x'.repeat(20000)),400],[request({...payload,text:'x'.repeat(3001)}),400],
-    [request({...payload,job:'x'.repeat(1801)}),400],[request({...payload,basics:{}}),400]
+    [request({...payload,job:'x'.repeat(1801)}),400],[request({...payload,basics:{}}),400],
+    [request({...payload,action:'rewrite'}),400],[request({...payload,action:null}),400],
+    [request({...payload,model:'custom'}),400]
   ]) {
     const reply=await worker.fetch(r,mock);
     assert.equal(reply.status,status);
@@ -132,10 +134,13 @@ test('Polish follows the selected field language and rejects an English translat
     prompts.push(input.messages[0].content);
     return {response:'Reviewed 12 reports.'};
   }}};
-  assert.equal((await worker.fetch(request({text:'整理了12份用户反馈。',job:'Designer'}),mock)).status,502);
-  assert.equal((await worker.fetch(request({text:'I reviewed 12 reports.',job:'设计师'}),mock)).status,200);
+  assert.equal((await worker.fetch(request({action:'polish',text:'整理了12份用户反馈。',job:'Designer'}),mock)).status,502);
+  assert.equal((await worker.fetch(request({action:'polish',text:'I reviewed 12 reports.',job:'设计师'}),mock)).status,200);
   assert.match(prompts[0],/用中文润色/);
-  assert.match(prompts[1],/language of the original/);
+  assert.match(prompts[1],/Do not translate text/);
+  const translated={...env,AI:{run:async()=>({choices:[{message:{content:'为12个团队编写报告。'}}]})}};
+  const response=await worker.fetch(request({action:'polish',text:'I prepared reports for 12 teams.',job:'产品经理'}),translated);
+  assert.equal(response.status,502);
 });
 
 import {serializeCV, readCV, writeCV} from '../docs/storage.js';
@@ -162,4 +167,44 @@ test('file mode validates snapshots and refuses external changes',async()=>{
   await assert.rejects(writeCV(handle,data,next),/conflict/);
   assert.equal(aborts,1);
   assert.equal(contents,'other edit');
+});
+
+test('Polish, Tailor and legacy requests always use Gemma 4 26B',async()=>{
+  const gemma='@cf/google/gemma-4-26b-a4b-it';
+  for (const [action,text,job] of [
+    ['polish','Designed a dashboard for the 上海 team.','产品设计师'],
+    ['polish','负责 React、TypeScript 和 PostgreSQL 开发。','Software engineer'],
+    ['polish','統籌跨部門合作，改善客戶體驗。',''],
+    ['tailor','整理用户反馈。',''],
+    ['tailor','Reviewed applications.','Analyst'],
+    ['tailor','Coordonné les activités de douze équipes.','Team lead'],
+    [undefined,'Supported the design team.',''],
+    [undefined,'整理用户反馈。',''],
+    [undefined,'整理用户反馈。','Designer']
+  ]) {
+    const mock={...env,AI:{run:async(model,input)=>{
+      assert.equal(model,gemma);
+      assert.deepEqual(JSON.parse(input.messages[1].content),{text,job});
+      if (text.startsWith('Coordonné')) assert.match(input.messages[0].content,/language of the original text/);
+      assert.equal(input.max_completion_tokens,1200);
+      assert.equal(input.chat_template_kwargs.enable_thinking,false);
+      return {choices:[{finish_reason:'stop',message:{content:text,reasoning_content:'ignored'}}]};
+    }}};
+    const response=await worker.fetch(request({action,text,job}),mock);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('X-OpenWorkfolio-Model'),gemma);
+    assert.deepEqual(await response.json(),{suggestion:text});
+  }
+});
+test('Polish rejects incomplete or refused model responses',async()=>{
+  for (const choice of [
+    {finish_reason:'length',message:{content:'partial'}},
+    {message:{refusal:'declined',content:'incomplete'}},
+    {message:{content:null,reasoning_content:'ignored'}}
+  ]) {
+    const mock={...env,AI:{run:async()=>({choices:[choice]})}};
+    const response=await worker.fetch(request({action:'polish',text:'Drafted reports.',job:''}),mock);
+    assert.equal(response.status,502);
+    assert.equal(await response.text(),'');
+  }
 });

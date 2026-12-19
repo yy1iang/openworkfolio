@@ -45,7 +45,7 @@ No GitHub token or Cloudflare account credential belongs in the public site. Git
 
 ## Optional AI on Workers Free
 
-The Worker uses a native Workers AI binding with [Mistral Small 3.1](https://developers.cloudflare.com/workers-ai/models/mistral-small-3.1-24b-instruct/). It supports polishing the selected field or tailoring it using an optional job description. It has no external model API key and no paid fallback.
+**AI Polish** and **Tailor** use [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) for every language, including English and Chinese. The selected field determines the language instructions. The model is fixed in the Worker and uses the native Workers AI binding without an external API key or paid fallback.
 
 **Cost control.** Use an account on **Workers Free**, with a workers.dev subdomain already enabled. Verify the plan in the Cloudflare dashboard. The [shared free allocation](https://developers.cloudflare.com/workers-ai/platform/pricing/) is 10,000 Neurons per day at the time of packaging. On Free, exhausted quota means AI requests fail. Editing and downloads stay available. A paid plan can charge for overages. The setup flag below is your confirmation, not an automatic plan check. Do not set it on a paid account. Recheck pricing and model availability before deployment or changing plans.
 
@@ -71,7 +71,7 @@ The script installs **openworkfolio-ai** with AI, an allowed origin and a rate l
 
 Use the returned public URL, shaped like `https://openworkfolio-ai.SUBDOMAIN.workers.dev/edit`, as WORKER_URL for the static build. That is the only runtime setting. The build script validates the endpoint and limits connections to its origin and the site itself. The workflow never uploads a Worker or handles a Cloudflare token.
 
-The anonymous endpoint accepts JSON POST requests only at /edit. The Worker checks origin, limits body size, restricts input to text and job, and caps output. It uses Cloudflare's [rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) for four calls per IP per minute per location. Origin checks apply to the whole GitHub Pages origin, and callers outside browsers can forge an Origin header. Rate limiting is approximate. These measures discourage casual abuse but cannot guarantee availability. To disable AI, disable the Worker endpoint, remove WORKER_URL and republish.
+The anonymous endpoint accepts JSON POST requests only at /edit. The Worker checks origin, limits body size, accepts only text, job and an optional polish or tailor action, and caps output. It uses Cloudflare's [rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) for four calls per IP per minute per location. Origin checks apply to the whole GitHub Pages origin, and callers outside browsers can forge an Origin header. Rate limiting is approximate. These measures discourage casual abuse but cannot guarantee availability. To disable AI, disable the Worker endpoint, remove WORKER_URL and republish.
 
 ## Data handling
 

@@ -9,7 +9,7 @@ import {randomUUID} from 'node:crypto';
 import worker from '../worker/index.mjs';
 
 const wd='http://127.0.0.1:'+(process.env.DRIVER_PORT||4476);
-const requests=[],payloads=[];
+const requests=[],payloads=[],models=[];
 let allowAI=true;
 const api=createServer(async(req,res)=>{
   requests.push(req.url);
@@ -18,7 +18,7 @@ const api=createServer(async(req,res)=>{
     for await (const chunk of req) chunks.push(chunk);
     const request=new Request(apiOrigin+'/edit',{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined});
     const reply=await worker.fetch(request,{SITE_ORIGIN:origin,LIMITER:{limit:async()=>({success:allowAI})},
-      AI:{run:async(model,input)=>{payloads.push(JSON.parse(input.messages[1].content));return {response:'Edited locally.'};}}});
+      AI:{run:async(model,input)=>{models.push(model);payloads.push(JSON.parse(input.messages[1].content));return {response:'Edited locally.'};}}});
     res.writeHead(reply.status,Object.fromEntries(reply.headers));
     res.end(await reply.text());return;
   }
@@ -155,6 +155,7 @@ try{
   assert.equal(payloads.length,1);
   assert.deepEqual(Object.keys(payloads[0]).sort(),['job','text']);
   assert.equal(payloads[0].job,'UI design');
+  assert.equal(models[0],'@cf/google/gemma-4-26b-a4b-it');
   assert.doesNotMatch(payloads[0].text,/Private|@|138/);
   assert.match(await js('return inputFor("basics.summary").textContent'),/Private Draft/);
   await js('document.querySelector("dialog .solid").click()');
@@ -193,6 +194,7 @@ try{
   await js(`document.getElementById('btn-tailor').click();document.getElementById('send').click();`);
   await wait('document.querySelector(".tailor-panel .solid")?.textContent.includes("Apply")');
   await js(`const suggestion=document.querySelector('.tailor-panel textarea'); suggestion.value='Tailored version';suggestion.dispatchEvent(new Event('input'));`);
+  assert.equal(models[1],'@cf/google/gemma-4-26b-a4b-it');
   assert.ok(await js('return document.getElementById("preview").textContent.includes("Tailored version")'));
   assert.equal(await js('return inputFor("basics.summary").textContent'),'Edited locally.');
   await js('document.querySelector(".tailor-panel .solid").click()');
