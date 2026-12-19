@@ -1,0 +1,168 @@
+/* Editorial Studio Design Tokens (Light default + Dark studio theme) and base primitives. */
+:root {
+  --canvas: #f2f0ec;
+  --surface: #ffffff;
+  --rail: #f8f7f4;
+  --surface-hover: #efede7;
+  --chip: #eae7e0;
+  --paper: #ffffff;
+
+  --border: #e3e0d8;
+  --border-strong: #cfcbc0;
+  --divider: #eceae2;
+  --hairline: var(--border);
+  --parchment: var(--canvas);
+  --pearl: var(--rail);
+
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --ink-80: var(--ink-2);
+  --muted: #64625c;
+
+  --primary: #2557d6;
+  --primary-hover: #1d46b8;
+  --primary-focus: #3b6ef0;
+  --primary-soft: rgba(37, 87, 214, 0.11);
+
+  --danger: #d70015;
+  --danger-soft: rgba(215, 0, 21, 0.10);
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.12);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.12);
+
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --pill: 9999px;
+
+  --paper-shadow: 0 10px 30px rgba(24, 24, 27, 0.13), 0 1px 3px rgba(24, 24, 27, 0.08);
+  --popover-shadow: 0 12px 32px rgba(24, 24, 27, 0.14), 0 2px 6px rgba(24, 24, 27, 0.06);
+
+  --cjk-font:
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei",
+    "PingFang TC", "WenQuanYi Micro Hei", "Noto Sans CJK TC",
+    "Arial Unicode MS", "SimSun";
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+[data-theme="dark"] {
+  --canvas: #111317;
+  --surface: #181b21;
+  --rail: #14161b;
+  --surface-hover: #222630;
+  --chip: #232730;
+  --paper: #ffffff;
+
+  --border: #2a2e37;
+  --border-strong: #393f4c;
+  --divider: #22262e;
+
+  --ink: #f3f4f6;
+  --ink-2: #d1d5db;
+  --muted: #9ca3af;
+
+  --primary: #60a5fa;
+  --primary-hover: #3b82f6;
+  --primary-focus: #60a5fa;
+  --primary-soft: rgba(96, 165, 250, 0.16);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.15);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.15);
+
+  --paper-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --popover-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.icp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  min-height: 26px;
+  padding: 4px 16px;
+  background: var(--rail);
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.icp-footer a { color: var(--muted); text-decoration: none; }
+.icp-footer a:hover { color: var(--ink); text-decoration: underline; }
+
+button { font-family: inherit; }
+button:active:not(:disabled) { transform: scale(0.97); }
+:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn:hover:not(:disabled) { background: var(--surface-hover); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; padding: 6px 12px; font-size: 12px; font-weight: 500; }
+[data-theme="dark"] .btn.primary { color: #0b1120; font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink); }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-hover); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover:not(:disabled) { background: var(--danger-soft); }
+.btn.compact-btn { padding: 4px 9px; font-size: 12px; }
+
+.btn-with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.btn-icon { width: 15px; height: 15px; flex: 0 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  button:active:not(:disabled) { transform: none; }
+}
+
+@media print {
+  body { display: block; height: auto; overflow: visible; background: #ffffff; }
+  .topbar, .editor-pane, .layout-divider, .canvas-bar, .icp-footer, .toast, .dialog-backdrop { display: none !important; }
+  .layout { display: block !important; }
+  .preview-wrap { padding: 0 !important; background: #ffffff !important; overflow: visible !important; }
+  .page { box-shadow: none !important; width: auto !important; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+}
