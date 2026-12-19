@@ -15,7 +15,7 @@ export async function prepare(output,endpoint='') {
   if (!html.includes(policy)) throw Error('Missing connect-src policy');
   if (endpoint) {
     await writeFile(index,html.replace(policy,policy+' '+new URL(endpoint).origin));
-    await writeFile(resolve(output,'config.js'),'export const workerURL = '+JSON.stringify(endpoint)+';\n');
+    await writeFile(resolve(output,'config.js'),'export const workerURL = '+JSON.stringify(endpoint)+';\nexport const providerName = "Cloudflare Workers AI";\n');
   }
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {

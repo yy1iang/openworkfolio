@@ -1,2 +1,3 @@
-// The Pages workflow supplies this public URL. Never put credentials here.
+// Public connection details only. API keys stay on the server.
 export const workerURL = '';
+export const providerName = '';

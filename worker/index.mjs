@@ -46,51 +46,64 @@ async function readInput(request) {
   return body;
 }
 
+// Both deployments share input limits, prompts and output checks. Only the
+// server chooses the inference provider and which credentials to use.
+export async function handleEdit(request, {siteOrigin, generate, limit, publicModel}) {
+  const origin=request.headers.get('Origin');
+  const headers={'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
+  const fail=status=>new Response(null,{status,headers});
+  const url=new URL(request.url);
+  if (url.pathname!=='/edit' || url.search) return fail(404);
+  if (!origin || origin==='null' || origin!==siteOrigin) return fail(403);
+  headers['Access-Control-Allow-Origin']=origin;
+  if (request.method==='OPTIONS') {
+    headers['Access-Control-Allow-Methods']='POST';
+    headers['Access-Control-Allow-Headers']='Content-Type';
+    return fail(204);
+  }
+  if (request.method!=='POST') return fail(405);
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||'')) return fail(415);
+  const body=await readInput(request).catch(()=>null);
+  if (!body) return fail(400);
+  try {
+    if (limit && !await limit()) return fail(429);
+    const chinese=isChinese(body.text);
+    const latin=!chinese && /\p{Script=Latin}/u.test(body.text);
+    const system=chinese ? chineseInstruction : editingRules;
+    const output=await generate([
+      {role:'system',content:system},
+      {role:'user',content:JSON.stringify({job:body.job,text:body.text})}
+    ],request.signal);
+    if (typeof output!=='string' || !output.trim() || output.length>12000) return fail(502);
+    if (chinese && !/\p{Script=Han}/u.test(output)) return fail(502);
+    if (latin && isChinese(output)) return fail(502);
+    if (publicModel) headers['X-OpenWorkfolio-Model']=publicModel;
+    return Response.json({suggestion:output.trim()},{headers});
+  } catch(error) {
+    return fail(error?.status===429 ? 429 : 503);
+  }
+}
+
 export default {
-  async fetch(request, env) {
-    const origin=request.headers.get('Origin');
-    const headers={'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
-    const fail=status=>new Response(null,{status,headers});
-    const url=new URL(request.url);
-    if (url.pathname!=='/edit' || url.search) return fail(404);
-    if (!origin || origin==='null' || origin!==env.SITE_ORIGIN) return fail(403);
-    headers['Access-Control-Allow-Origin']=origin;
-    if (request.method==='OPTIONS') {
-      headers['Access-Control-Allow-Methods']='POST';
-      headers['Access-Control-Allow-Headers']='Content-Type';
-      return fail(204);
-    }
-    if (request.method!=='POST') return fail(405);
-    if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||'')) return fail(415);
-    const body=await readInput(request).catch(()=>null);
-    if (!body) return fail(400);
-    try {
-      // Rate limiting controls bursts per location. The Workers Free plan enforces
-      // the shared daily inference limit. Origin alone is not authentication.
-      const ip=request.headers.get('CF-Connecting-IP') || 'unknown';
-      if (!(await env.LIMITER.limit({key:ip})).success) return fail(429);
-      const chinese=isChinese(body.text);
-      const latin=!chinese && /\p{Script=Latin}/u.test(body.text);
-      const system=chinese ? chineseInstruction : editingRules;
-      const result=await env.AI.run(model, {
-        messages:[
-          {role:'system',content:system},
-          {role:'user',content:JSON.stringify({job:body.job,text:body.text})}
-        ],
-        temperature:0.1,
-        max_completion_tokens:1200,
-        chat_template_kwargs:{enable_thinking:false}
-      });
-      const choice=result?.choices?.[0];
-      if (choice?.finish_reason==='length' || choice?.message?.refusal) return fail(502);
-      const output=choice?.message?.content ?? result?.response;
-      if (typeof output!=='string' || !output.trim() || output.length>12000) return fail(502);
-      if (chinese && !/\p{Script=Han}/u.test(output)) return fail(502);
-      if (latin && isChinese(output)) return fail(502);
-      headers['X-OpenWorkfolio-Model']=model;
-      return Response.json({suggestion:output.trim()},{headers});
-    } catch(error) {
-      return fail(error?.status===429 ? 429 : 503);
-    }
+  fetch(request, env) {
+    return handleEdit(request, {
+      siteOrigin:env.SITE_ORIGIN,
+      publicModel:model,
+      async limit() {
+        const ip=request.headers.get('CF-Connecting-IP') || 'unknown';
+        return (await env.LIMITER.limit({key:ip})).success;
+      },
+      async generate(messages) {
+        const result=await env.AI.run(model, {
+          messages,
+          temperature:0.1,
+          max_completion_tokens:1200,
+          chat_template_kwargs:{enable_thinking:false}
+        });
+        const choice=result?.choices?.[0];
+        if (choice?.finish_reason==='length' || choice?.message?.refusal) return null;
+        return choice?.message?.content ?? result?.response;
+      }
+    });
   }
 };

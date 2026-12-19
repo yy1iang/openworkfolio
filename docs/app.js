@@ -2,7 +2,7 @@ import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js';
 import {setupStorage} from './storage-ui.js';
 import {serializeCV,readCV} from './storage.js';
 import {sample} from './sample.js';
-import {assist} from './ai.js';
+import {assist,aiPrivacy} from './ai.js';
 import {openProjects, clearProjects} from './projects.js';
 import {dialog, close, button, el as node, t as label} from './ui.js';
 import { TEMPLATES, buildDoc } from './core/templates.js';
@@ -1017,7 +1017,7 @@ function init() {
   $('privacy').onclick=()=>dialog(label('Privacy','隐私说明'),
     node('p','',label('Each visit starts private. Browser autosave and file saving are optional. Projects outside the CV and undo history stay in this tab.','每次访问默认开启私密会话。可选择浏览器或本地文件保存。简历之外的项目及撤销历史仅保留在当前标签页。')),
     node('p','',label('Browser CVs are unencrypted and shared with pages on this same origin. Use Storage & CVs to delete them. Delete downloaded files separately on your device.','浏览器简历未加密，同源页面可以访问。请在“存储与简历”中删除它们。下载的文件需在设备上另行删除。')),
-    node('p','',label('Editing and exports run in this browser. Only the text and optional job description you review and send go to Cloudflare Workers AI.','编辑和导出均在浏览器中完成。仅您核对并主动发送的文字和岗位描述会提交给 Cloudflare Workers AI。')));
+    node('p','',aiPrivacy()));
   document.addEventListener('keydown',e=>{
     if ((!e.ctrlKey && !e.metaKey) || $('modal').open || document.querySelector('.dialog-backdrop:not([hidden])') || activeTailor) return;
     if(e.key.toLowerCase()==='s'){ e.preventDefault(); storage.save(); }

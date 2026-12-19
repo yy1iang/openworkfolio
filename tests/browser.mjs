@@ -35,7 +35,7 @@ const app=createServer(async(req,res)=>{
   try {
     let body=await readFile(new URL('../docs/'+path,import.meta.url));
     if(connected && path==='index.html') body=body.toString().replace("connect-src 'self'","connect-src 'self' "+apiOrigin);
-    if(connected && path==='config.js') body='export const workerURL="'+apiOrigin+'/edit";';
+    if(connected && path==='config.js') body='export const workerURL="'+apiOrigin+'/edit"; export const providerName="Test provider";';
     res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml'})[extname(path)]||'text/plain');
     res.end(body);
   }catch{res.writeHead(404);res.end();}
@@ -149,6 +149,7 @@ try{
     edit('basics.summary','Private Draft alex@example.com +86 138 0000 0000 Designed a dashboard.');
     document.querySelector('button[aria-label="AI polish"]').click();`);
   assert.equal(payloads.length,0);
+  assert.match(await js('return document.querySelector("dialog").textContent'), /Test provider/);
   assert.equal(await js('return document.querySelector("dialog textarea").value.includes("Private Draft")'),false);
   await js('document.querySelectorAll("dialog textarea")[1].value="UI design";document.getElementById("send").click()');
   await wait('document.querySelector("dialog textarea")?.value==="Edited locally."');
@@ -234,7 +235,7 @@ try{
   assert.equal(await js('return document.querySelector(".photo-thumb img")'),null);
 
   await js(`document.querySelector('button[aria-label="AI polish"]').click()`);
-  assert.match(await js('return document.querySelector("dialog").textContent'),/no Cloudflare Worker/);
+  assert.match(await js('return document.querySelector("dialog").textContent'),/AI is off/);
   await js('document.querySelector("dialog button").click()');
   await js('document.querySelector(".library-save-cv").click();document.querySelector("dialog .primary").click()');
   assert.equal(await js('return document.querySelectorAll(".project-row").length'),1);

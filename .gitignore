@@ -5,3 +5,6 @@ _site/
 *.zip
 *.pdf
 *.log
+
+ai.local.json
+ai.local.json.*.tmp

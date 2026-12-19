@@ -1,12 +1,19 @@
 import {t as translate} from './i18n.js';
-import {workerURL} from './config.js';
+import {workerURL,providerName} from './config.js';
 import {redact,SECTION_SCHEMAS} from './model.js';
 import {$,el,t,row,space,dialog,button,close} from './ui.js';
+
+export function aiPrivacy() {
+  if (!workerURL) return t('AI is off. Editing and exports work in this browser.',
+    'AI 未启用。编辑和导出均在此浏览器中完成。');
+  return t(`Only the selected text and optional job description go to ${providerName} when you press Send.`,
+    `点击发送后，仅选中的文字和可选的岗位描述会提交给 ${providerName}。`);
+}
 
 export function assist(input,basics,drawer=null) {
   const title=drawer?translate('tailor.title'):translate('editor.polish');
   if (!workerURL && !drawer) {
-    dialog(title,el('p','',t('This copy has no Cloudflare Worker connected. Editing and downloads work without AI.','此版本尚未连接 Cloudflare Worker。编辑和下载功能仍可正常使用。')));
+    dialog(title,el('p','',t('AI is off. For a local copy, run npm run setup and restart the editor. Editing and downloads work without AI.','AI 未启用。本地部署请运行 npm run setup 并重启编辑器。编辑和下载仍可正常使用。')));
     return;
   }
   const makeField=(label,value,rows,maxLength)=>{
@@ -16,7 +23,7 @@ export function assist(input,basics,drawer=null) {
     box.append(area);
     return {box,area};
   };
-  const intro=el('p','',t('Review the text below. Only these two fields go to Cloudflare Workers AI when you press Send. Remove any remaining private details.','请先检查下方内容。点击发送后，仅这两个字段会提交给 Cloudflare Workers AI。请删除残留的隐私信息。'));
+  const intro=el('p','',aiPrivacy()+' '+t('Review both fields and remove any private details.','请核对两项内容并删除隐私信息。'));
   const picker=el('select');
   picker.setAttribute('aria-label',t('Field to tailor','定制字段'));
   const fields=[];
@@ -52,7 +59,7 @@ export function assist(input,basics,drawer=null) {
   const job=makeField(t('Job description · optional for tailoring','岗位描述 · 可选，用于定向优化'),'',3,1800);
   const feedback=el('p');
   feedback.setAttribute('role','status');
-  const send=button(t('Send to Cloudflare','发送给 Cloudflare'),submit,'solid','ai');
+  const send=button(t('Send','发送'),submit,'solid','ai');
   send.id='send';
   const controller=new AbortController();
   const host=$('tailor-drawer-host');
@@ -86,7 +93,7 @@ export function assist(input,basics,drawer=null) {
   function review() {
     send.disabled=!workerURL;
     if (drawer) drawer.preview(null);
-    if (!workerURL) feedback.textContent=t('Cloudflare AI is disconnected in this package.','此版本尚未连接 Cloudflare AI。');
+    if (!workerURL) feedback.textContent=t('AI is off. For a local copy, run npm run setup and restart the editor.','AI 未启用。本地部署请运行 npm run setup 并重启编辑器。');
     show(intro,...(drawer?[picker]:[]),text.box,job.box,feedback,row(space(),send));
   }
   function scrub() {
@@ -132,7 +139,8 @@ export function assist(input,basics,drawer=null) {
           finish();
         },'solid')));
     } catch(error) {
-      feedback.textContent=error.message==='429' ? t('AI limit reached. Try again later.','AI 请求次数已达上限，请稍后再试。') :
+      feedback.textContent=error.message==='405' ? t('The server settings changed. Save your CV before refreshing this page.','服务设置已更改，请先保存简历再刷新页面。') :
+        error.message==='429' ? t('AI limit reached. Try again later.','AI 请求次数已达上限，请稍后再试。') :
         t('AI is unavailable. Your original text is unchanged.','AI 暂不可用，原文已保留。');
     } finally {
       picker.disabled=send.disabled=false;
