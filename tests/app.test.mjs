@@ -124,3 +124,15 @@ test('editor choices survive portable backup while invalid style data is ignored
   assert.equal(clean.basics.fieldFonts,undefined);
   assert.equal(clean.meta.sidebarBg,undefined);
 });
+
+test('Polish follows the selected field language and rejects an English translation of a Chinese field',async()=>{
+  const prompts=[];
+  const mock={...env,AI:{run:async(model,input)=>{
+    prompts.push(input.messages[0].content);
+    return {response:'Reviewed 12 reports.'};
+  }}};
+  assert.equal((await worker.fetch(request({text:'整理了12份用户反馈。',job:'Designer'}),mock)).status,502);
+  assert.equal((await worker.fetch(request({text:'I reviewed 12 reports.',job:'设计师'}),mock)).status,200);
+  assert.match(prompts[0],/用中文润色/);
+  assert.match(prompts[1],/language of the original/);
+});
