@@ -111,7 +111,7 @@ export function assist(input,basics,drawer=null) {
     try {
       const response=await fetch(workerURL,{
         method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({text:before[0],job:before[1]}),
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({action:drawer?'tailor':'polish',text:before[0],job:before[1]}),
         signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])
       });
       if (!response.ok) throw Error(String(response.status));
