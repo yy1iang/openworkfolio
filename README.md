@@ -1,4 +1,9 @@
-# OpenWorkfolio
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/openworkfolio-dark.svg">
+    <img src=".github/openworkfolio.svg" alt="OpenWorkfolio" width="360">
+  </picture>
+</h1>
 
 [Open the résumé editor](https://yy1iang.github.io/OpenWorkfolio/)
 
