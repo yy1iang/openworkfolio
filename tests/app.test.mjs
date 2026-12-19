@@ -76,7 +76,8 @@ test('Pages artifact contains only the static application and optional Worker UR
     assert.ok(files.includes('fonts/LICENSE.txt'));
     for(const file of files) {
       assert.doesNotMatch(file,/worker\/|tests\/|\.env|\.cv-|server\.js|\.git\/|^data\//);
-      if(/\.(js|html)$/.test(file)) assert.doesNotMatch(await readFile(join(dir,file),'utf8'),/localStorage|sessionStorage|indexedDB|document\.cookie|\/api\/|CLOUDFLARE_API_TOKEN|serviceWorker/);
+      if(file!=='storage.js' && /\.(js|html)$/.test(file)) assert.doesNotMatch(await readFile(join(dir,file),'utf8'),/indexedDB/);
+      if(/\.(js|html)$/.test(file)) assert.doesNotMatch(await readFile(join(dir,file),'utf8'),/localStorage|sessionStorage|document\.cookie|\/api\/|CLOUDFLARE_API_TOKEN|serviceWorker/);
     }
   }
   await assert.rejects(prepare(join(root,'bad'),'https://evil.test/edit'));
@@ -135,4 +136,30 @@ test('Polish follows the selected field language and rejects an English translat
   assert.equal((await worker.fetch(request({text:'I reviewed 12 reports.',job:'设计师'}),mock)).status,200);
   assert.match(prompts[0],/用中文润色/);
   assert.match(prompts[1],/language of the original/);
+});
+
+import {serializeCV, readCV, writeCV} from '../docs/storage.js';
+
+test('file mode validates snapshots and refuses external changes',async()=>{
+  const data=serializeCV(sample(true));
+  assert.equal((await readCV(new Blob([data]))).doc.basics.name,'陈思远');
+  await assert.rejects(readCV(new Blob(['bad'])));
+  await assert.rejects(readCV(new Blob(['x'.repeat(2000001)])),/size/);
+  const cv=sample(false);
+  cv.basics.photo='invalid image';
+  assert.throws(()=>serializeCV(cv),/size/);
+  let contents='',staged,aborts=0;
+  const handle={getFile:async()=>new Blob([contents]),createWritable:async({mode})=>{
+    assert.equal(mode,'exclusive');
+    return {write:async x=>{staged=x;},close:async()=>{contents=staged;},abort:async()=>{aborts++;}};
+  }};
+  await writeCV(handle,data);
+  assert.equal(contents,data);
+  const next=serializeCV(sample(false));
+  await writeCV(handle,next,data);
+  assert.equal(contents,next);
+  contents='other edit';
+  await assert.rejects(writeCV(handle,data,next),/conflict/);
+  assert.equal(aborts,1);
+  assert.equal(contents,'other edit');
 });

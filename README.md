@@ -2,7 +2,7 @@
 
 [Open the résumé editor](https://yy1iang.github.io/OpenWorkfolio/)
 
-A one-session résumé editor for GitHub Pages. English and 简体中文 controls, five templates, A4 and US Letter, editable sections, a photo, and searchable PDF export. No sign-in, database, analytics, app cookies, autosave, or browser storage. The app has no package dependencies.
+A résumé editor for GitHub Pages with private sessions by default. English and 简体中文 controls, five templates, A4 and US Letter, editable sections, a photo, and searchable PDF export. No sign-in, server-side CV storage, analytics or app cookies. The app has no package dependencies.
 
 ## Preview locally
 
@@ -13,10 +13,20 @@ The editor opens with fictional sample data. **OpenWorkfolio → Start blank** c
 - **Content** lets you drag sections into order, crop a portrait and format text with lists, links and custom fonts. Use Undo and Redo in the top bar for document changes.
 - **Design** offers five templates, colors, paper sizes and fonts. The public version uses three standard Latin font families and bundled IBM Plex Sans SC and TC.
 - Click a block on the live preview to jump to its field. Drag the divider to resize the panes. On a phone, switch between Content, Design and Preview.
-- **Project Library** holds reusable project descriptions in memory while the page is open. Starting a blank résumé keeps this list. **OpenWorkfolio → Clear everything** clears the résumé, projects and undo history.
+- **Project Library** holds reusable project descriptions in memory while the page is open. Starting a blank résumé keeps this list. **OpenWorkfolio → Clear this tab** clears the current résumé, projects and undo history while keeping saved copies.
 - **AI Polish** and **Tailor** work on one field at a time. Review the text before sending and accept or discard the suggestion. These controls explain how AI is disconnected until a Worker URL is configured.
 
-**OpenWorkfolio → Download editable JSON** saves the current résumé, including any photo, to your device. Keep it private. Use **OpenWorkfolio → Open résumé JSON** to restore it. This file omits undo history and the separate project list. Import supports JSON backups only.
+## Choose where to save
+
+Use the status button in the header or **OpenWorkfolio → Storage & CVs**. Every new visit and reload starts in **Private session** with a fictional example. Switching storage modes keeps the current draft. Use **Switch to private** to stop autosave and leave the saved copy intact.
+
+- **Private session** keeps edits in this tab. Reloading or leaving discards the draft. **Ctrl/Cmd+S** downloads an editable JSON backup.
+- **Save in this browser → Save here** opts the current CV into IndexedDB autosave. Open **Gallery** to reopen, duplicate, create or delete CVs. To save a separate variant, use **Save a copy** and edit its label. Browser copies are unencrypted. Other people with access to this browser profile and scripts served from the same origin can access them. Site data removal or browser eviction can erase them. Keep a separate backup.
+- **Save on my computer → Save as…** writes an editable JSON file. **Open file** offers editing a private copy or granting permission to autosave to the selected file. File handles are forgotten when the page closes. In browsers without writable file pickers, use **Download JSON** and **Open file** instead. Download again after each editing session.
+
+Check the save status before closing. **Ctrl/Cmd+S** saves pending changes immediately when linked, or downloads JSON when saving manually. If the saved copy changes elsewhere, save a new copy to preserve both versions. **Export → JSON backup** downloads the CV in every mode. **OpenWorkfolio → Open résumé JSON** imports a private copy. Backups contain the photo but exclude undo history and the separate project list. Keep them private.
+
+**Delete all local data** removes OpenWorkfolio CVs from browser storage and clears the current tab after confirmation. Other open tabs can still contain in-memory drafts. Close those tabs and remove any exported files separately.
 
 **Export** offers PDF, Word, SVG, EPS, PNG, JSON and print. Use PDF for searchable Chinese text with embedded fonts. EPS has limited Latin character support. SVG and PNG rendering can depend on fonts available on the device.
 
@@ -65,7 +75,7 @@ The anonymous endpoint accepts JSON POST requests only at /edit. The Worker chec
 
 ## Data handling
 
-- Drafts exist in JavaScript memory. Reload, leave the page or use Clear everything to discard changes. The site requests ordinary static files. Browsers may cache these assets, including the fixed font files, independently of résumé content. No service worker or persistent profile is created. Browser extensions, autofill, OS clipboard and downloaded files are outside the app's control.
+- Saving a CV does not send it to the host or Worker. Browser storage and file saves are opt-in. The site requests ordinary static files. Browsers may cache these assets, including the fixed font files, independently of résumé content. No service worker is installed. Browser extensions, autofill, OS clipboard and downloaded files are outside the app's control.
 - The site never uploads your photo, entire résumé, or backup for AI. Review the two fields in the AI dialog. It masks common contact details, but it cannot identify every private detail. Remove sensitive information before sending. Only pressing **Send to Cloudflare** transmits the reviewed text and optional job description. The suggestion is editable and must be accepted. Check claims and replace masked placeholders.
 - AI responses use no-store. No prompt or response logging, AI Gateway, database, KV or model training pipeline is configured. Normal platform metadata and operational exceptions still apply. See [GitHub Pages IP logging](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [Cloudflare data handling](https://developers.cloudflare.com/workers-ai/platform/data-usage/).
 - Latin PDF text uses standard PDF fonts. Chinese text uses bundled IBM Plex Sans SC and TC regular and bold, subset in the browser. Each full font is about 5–8 MB before HTTP compression. Some uncommon characters and emoji may lack PDF glyphs. Check the output before sharing. The original fonts are from [IBM Plex](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b) under the [SIL Open Font License](docs/fonts/LICENSE.txt).

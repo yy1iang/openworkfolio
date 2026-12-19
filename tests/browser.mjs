@@ -94,6 +94,10 @@ try{
   await js('document.getElementById("btn-language").click();document.getElementById("tab-content").click()');
   await ready();
   await shot('Chinese');
+  await js('document.getElementById("save-indicator").click()');
+  assert.match(await js('return document.getElementById("modal").textContent'),/保存在此浏览器/);
+  await shot('ChineseStorage');
+  await js('document.querySelector("#modal button").click()');
   await js('document.getElementById("btn-language").click();document.getElementById("tab-design").click()');
   for(let n=0;n<5;n++){
     await js('document.querySelectorAll(".template-card")[arguments[0]].click()',n);
@@ -165,7 +169,7 @@ try{
   assert.ok(!requests.some(url=>url.includes('?')||url.includes('Private')||url.includes('/api/')));
   await js(`document.getElementById('files').click();
     URL.createObjectURL=blob=>{window.backup=blob;return 'blob:dummy';};
-    document.getElementById('btn-backup').click();`);
+    document.getElementById('storage-save').click();`);
   const saved=await drive('/execute/async',{script:'const done=arguments[0];window.backup.text().then(done)',args:[]});
   assert.equal(JSON.parse(saved).basics.summary,'Edited locally.');
   await js(`const backup=arguments[0];
@@ -241,6 +245,123 @@ try{
   assert.equal(await js('return document.querySelectorAll(".item-card").length'),1);
   await js('document.getElementById("btn-sample").click();document.getElementById("dialog-confirm").click()');
   await ready();
+  // No database access on a private visit, even after editing.
+  const click = selector=>js('document.querySelector(arguments[0]).click()',selector);
+  const mode = ()=>js('return document.getElementById("save-indicator").dataset.mode');
+  const savedCV = ()=>wait('document.getElementById("save-indicator").dataset.state==="saved"');
+  const setName = name=>js(`const field=document.querySelector('#form [data-src="basics.name"] input');
+    field.value=arguments[0];field.dispatchEvent(new Event("input",{bubbles:true}));`,name);
+  const nameValue = ()=>js(`return document.querySelector('#form [data-src="basics.name"] input').value`);
+  const openGallery = async()=>{
+    await click('#save-indicator');
+    await wait('document.getElementById("browser-gallery")');
+    await click('#browser-gallery');
+    await wait('document.querySelector(".cv-grid")');
+  };
+  assert.equal(await mode(),'private');
+  await setName('Browser CV');
+  const databases=()=>drive('/execute/async',{script:'const done=arguments[0]; indexedDB.databases().then(items=>done(items.map(x=>x.name)))',args:[]});
+  assert.deepEqual(await databases(),[]);
+  await click('#save-indicator');
+  await shot('Storage');
+  await click('#save-browser');
+  await savedCV();
+  assert.equal(await mode(),'browser');
+  await setName('First');
+  await setName('First CV');
+  await savedCV();
+  await click('#btn-undo');
+  await savedCV();
+  await click('#btn-redo');
+  await savedCV();
+  await drive('/refresh',{});
+  await ready();
+  assert.equal(await mode(),'private');
+  assert.equal(await nameValue(),'Alex Chen');
+  await openGallery();
+  assert.equal(await js('return document.querySelector(".cv-open strong").textContent'),'First CV');
+  await wait('document.querySelector(".cv-open img")?.naturalWidth>0');
+  await click('.cv-tile .row button');
+  await wait('document.querySelectorAll(".cv-tile").length===2');
+  await click('.cv-open');
+  await click('#dialog-confirm');
+  await savedCV();
+  assert.equal(await nameValue(),'First CV');
+  await setName('Second CV');
+  await savedCV();
+  await openGallery();
+  await shot('Gallery');
+  assert.deepEqual(await js('return [...document.querySelectorAll(".cv-open strong")].map(s=>s.textContent)'),['Second CV','First CV']);
+  await click('.cv-tile .danger');
+  await click('#delete-confirm');
+  await wait('document.querySelectorAll(".cv-tile").length===1');
+  assert.equal(await mode(),'private');
+  await click('#browser-new');
+  await click('#dialog-confirm');
+  await savedCV();
+  await setName('Another CV');
+  await savedCV();
+  await click('#save-indicator');
+  await click('#use-private');
+  await setName('Never stored');
+  await openGallery();
+  assert.deepEqual(await js('return [...document.querySelectorAll(".cv-open strong")].map(s=>s.textContent)'),['Another CV','First CV']);
+  await click('#modal button');
+  await click('#save-indicator');
+  await click('#erase-data');
+  await click('#erase-confirm');
+  await wait('!document.getElementById("modal").open');
+  assert.equal(await nameValue(),'');
+  assert.equal(await mode(),'private');
+  await openGallery();
+  assert.equal(await js('return document.querySelectorAll(".cv-tile").length'),0);
+  await click('#modal button');
+  // Two connections may edit the same browser CV. Reject stale updates/deletes and
+  // never resurrect a record after another tab has cleared the gallery.
+  const collisions=await drive('/execute/async',{script:`
+    const done=arguments[0];
+    import('./storage.js').then(async ({browserStore})=>{
+      const a=browserStore(),b=browserStore();
+      const first=await a.create('first');
+      const stale=(await b.list())[0];
+      const second=await a.save(first,'next');
+      const attempts=[];
+      for(const action of [()=>b.save(stale,'stale'),()=>b.remove(stale)]){
+        try {await action();attempts.push('bad');} catch(e){attempts.push(e.message);}
+      }
+      attempts.push((await a.list())[0].data);
+      await b.clear();
+      try {await a.save(second,'stale');} catch(e){attempts.push(e.message);}
+      attempts.push((await a.list()).length);
+      a.disconnect();b.disconnect();done(attempts);
+    }).catch(e=>done(e.message));`,args:[]});
+  assert.deepEqual(collisions,['conflict','conflict','next','conflict',0]);
+  // Firefox has no native writable picker. Exercise a round-trip using the downloaded file.
+  await setName('Manual file');
+  await js('URL.createObjectURL=blob=>{window.savedFile=blob;return "blob:test"}');
+  await click('#save-indicator');
+  await click('#save-file');
+  assert.equal(await mode(),'file');
+  const savedFile=await drive('/execute/async',{script:'const done=arguments[0];window.savedFile.text().then(done)',args:[]});
+  assert.equal(JSON.parse(savedFile).basics.name,'Manual file');
+  await click('#save-indicator');
+  await click('#use-private');
+  await setName('Private edit');
+  await js(`const data=new DataTransfer();
+    data.items.add(new File([arguments[0]],'sample.json',{type:'application/json'}));
+    const picker=document.getElementById('storage-import');
+    picker.files=data.files;
+    picker.dispatchEvent(new Event('change'));`,savedFile);
+  await wait('!document.getElementById("dialog").hidden');
+  await click('#dialog-confirm');
+  assert.equal(await mode(),'file');
+  assert.equal(await nameValue(),'Manual file');
+  assert.ok(!requests.some(url=>url.includes('Manual')||url.includes('Another')||url.includes('/api/')));
+  await drive('/refresh',{});
+  await ready();
+  assert.equal(await mode(),'private');
+  assert.equal(await nameValue(),'Alex Chen');
+  console.log('Storage passed: private, IndexedDB, thumbnails, copy, autosave, deletion, file fallback and reload');
   await js('document.getElementById("btn-tailor").click()');
   await shot('Tailor');
   await js('document.querySelector(".tailor-panel button").click()');
@@ -248,12 +369,16 @@ try{
   await new Promise(r=>setTimeout(r,300));
   assert.ok(await js('return document.getElementById("tab-preview").getBoundingClientRect().right <= innerWidth && document.getElementById("btn-account-menu").getBoundingClientRect().right<=innerWidth'));
   await shot('Mobile');
+  await click('#save-indicator');
+  await shot('MobileStorage');
+  await click('#modal button');
   await js('document.getElementById("tab-design").click()');
   assert.ok(await js('return document.querySelector(".template-card").getBoundingClientRect().width>0'));
   await js('document.getElementById("tab-preview").click()');
   assert.ok(await js('return document.querySelector(".preview-wrap").clientWidth>0 && document.documentElement.scrollWidth<=innerWidth'));
   await shot('MobilePreview');
-  await js('document.getElementById("tab-content").click();inputFor("basics.name").value="Leave me"');
+  await click('#tab-content');
+  await setName('Leave me');
   await drive('/url',{url:origin+'/leave'});
   await drive('/back',{});
   await ready();

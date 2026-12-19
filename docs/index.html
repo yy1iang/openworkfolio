@@ -24,9 +24,10 @@
             <span class="caret" aria-hidden="true">▾</span>
           </button>
           <div class="export-menu-list" role="menu" aria-labelledby="files">
+            <button class="menu-item" id="storage-menu"></button>
+            <button class="menu-item" id="storage-save"></button>
             <button class="menu-item" id="btn-new" data-i18n="public.blank"></button>
             <button class="menu-item" id="btn-load" data-i18n="public.import"></button>
-            <button class="menu-item" id="btn-backup" data-i18n="public.copy"></button>
             <button class="menu-item" id="btn-sample" data-i18n="public.sample"></button>
             <button class="menu-item danger" id="btn-clear" data-i18n="public.reset"></button>
           </div>
@@ -34,7 +35,9 @@
         <div class="doc-identity editor-only">
           <span id="doc-title-name" class="doc-title-name"></span>
           <input id="doc-label-input" class="doc-label-input" type="text" autocomplete="off" maxlength="80" placeholder="Add variant label (e.g. target role)…" data-i18n-placeholder="editor.labelPlaceholder" />
-          <span id="save-indicator" class="save-indicator" data-state="saved" data-i18n="public.tab"></span>
+          <button type="button" id="save-indicator" class="save-indicator" aria-haspopup="dialog">
+            <span id="storage-name"></span><span id="storage-status" role="status"></span><span aria-hidden="true">▾</span>
+          </button>
         </div>
       </div>
 
@@ -105,6 +108,7 @@
             </div>
           </div>
         </div>
+        <input id="storage-import" autocomplete="off" type="file" accept="application/json,.json" hidden />
         <input id="file-load" autocomplete="off" type="file" accept="application/json,.json" hidden />
       </div>
     </header>
@@ -150,7 +154,7 @@
     </main>
 
     <footer class="icp-footer">
-      <span data-i18n="public.notice"></span>
+      <span id="storage-notice"></span>
         </footer>
 
     <div id="toast" class="toast"></div>

@@ -1,6 +1,11 @@
 # OpenWorkfolio
 
-## Unreleased
+## Local saving
+
+- Added an optional browser gallery with autosave, thumbnails, duplication and deletion. Each visit starts private.
+- Added editable computer files with permission-based autosave, manual JSON downloads and checks for conflicting edits.
+
+## Initial release
 
 - Adopted the split editor with Content and Design tabs, draggable sections, rich text, per-field fonts, photo cropping, undo and redo, click-to-edit preview and zoom.
 - Added a temporary Project Library, a Tailor drawer for reviewed text, a mobile Preview tab, a dark theme and Word, SVG, EPS, PNG and print exports.
