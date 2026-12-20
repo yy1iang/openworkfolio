@@ -6,7 +6,7 @@
 // embedded profile photo.
 import { parseBlocks, parseInline } from './markdown.js';
 import { parseJpegDataURL } from './jpeg.js';
-import { getResolvedEmbedFamily } from './fonts.js';
+import { DEFAULT_CJK, getResolvedEmbedFamily } from './fonts.js';
 import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText, safeLinkUrl } from './url.js';
 
 // ---- minimal pure-JS ZIP writer (STORED, UTF-8 filenames) -----------------
@@ -112,7 +112,7 @@ function dateStr(it) {
 
 function resolveWordFonts(meta = {}) {
   const fam = meta.font || 'sans';
-  const cjk = meta.cjkFont || 'zh-noto-sans';
+  const cjk = meta.cjkFont || DEFAULT_CJK;
   const latinMap = { sans: 'Calibri', serif: 'Georgia', mono: 'Consolas' };
   const latin = latinMap[fam] || getResolvedEmbedFamily(fam) || 'Calibri';
   const eastAsia = getResolvedEmbedFamily(cjk) || 'Microsoft YaHei';

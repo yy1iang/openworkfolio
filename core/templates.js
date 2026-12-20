@@ -1,7 +1,7 @@
 // Templates turn the CV data model into laid-out vector primitives via a Doc.
 // Shared low-level drawers keep the templates short and visually consistent.
 import { Doc } from './layout.js';
-import { font } from './fonts.js';
+import { DEFAULT_CJK, font } from './fonts.js';
 import { textWidth } from './measure.js';
 import { parseInline, parseBlocks } from './markdown.js';
 import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText } from './url.js';
@@ -477,7 +477,7 @@ function tint(hex, t) {
 function familyOf(meta) {
   return {
     fam: meta.font || 'sans',
-    cjkFam: meta.cjkFont || 'zh-heiti',
+    cjkFam: meta.cjkFont || DEFAULT_CJK,
   };
 }
 

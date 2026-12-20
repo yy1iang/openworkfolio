@@ -1,0 +1,19 @@
+IBM Plex Sans SC and TC
+https://github.com/IBM/plex
+See LICENSE.txt.
+
+Noto Sans SC and Noto Serif SC
+https://github.com/google/fonts/tree/main/ofl/notosanssc
+https://github.com/google/fonts/tree/main/ofl/notoserifsc
+See notosanssc-OFL.txt and notoserifsc-OFL.txt.
+The PDF writer uses static TrueType outlines. Both weights retain the
+full character set. Generate each with FontTools 4.63.0 using wght=400
+for Regular or wght=700 for Bold and --update-name-table.
+Upstream SHA-256 values
+a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da  NotoSansSC[wght].ttf
+050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9  NotoSerifSC[wght].ttf
+
+LXGW WenKai
+https://github.com/lxgw/LxgwWenKai/tree/main/fonts/TTF
+See lxgw-wenkai-OFL.txt.
+Regular and Medium are the original unmodified upstream files.

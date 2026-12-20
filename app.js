@@ -5,6 +5,7 @@ import {sample} from './sample.js';
 import {assist} from './ai.js';
 import {openProjects, clearProjects} from './projects.js';
 import {dialog, close, button, icon, el as node, t as label} from './ui.js';
+import { CHINESE_FONT_PRESETS } from './core/fonts.js';
 import { TEMPLATES, buildDoc } from './core/templates.js';
 import { PAGE_SIZES } from './core/layout.js';
 import { docToPages, docToSVG } from './core/render-svg.js';
@@ -20,10 +21,6 @@ import { createHistory } from './ui/history.js';
 import { renderDesignPane } from './ui/design-pane.js';
 import { createPreviewCanvas } from './ui/preview-canvas.js';
 
-const CHINESE_FONT_PRESETS = [
-  {id:'sc', label:'IBM Plex Sans SC (简体)', recommended:true},
-  {id:'tc', label:'IBM Plex Sans TC (繁體)', recommended:true},
-];
 const sampleData = () => sample(getLocale() === 'zh');
 const newSection = type => ({type, id:uid(), title:SECTION_SCHEMAS[type].label, items:[SECTION_SCHEMAS[type].blank()]});
 let state = sampleData();
@@ -425,7 +422,6 @@ function buildDesignPane() {
     state,
     t,
     TEMPLATES,
-    CHINESE_FONT_PRESETS,
     renderTemplateThumb,
     onTemplateChange: (tplId) => {
       state.meta.template = tplId;

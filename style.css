@@ -1,10 +1,16 @@
 @import './css/tokens.css';
 @import './css/shell.css';
 @import './css/editor.css';
-@font-face{font-family:PlexSC;src:url(./fonts/IBMPlexSansSC-Regular.ttf);font-display:swap}
-@font-face{font-family:PlexSC;src:url(./fonts/IBMPlexSansSC-Bold.ttf);font-weight:700;font-display:swap}
-@font-face{font-family:PlexTC;src:url(./fonts/IBMPlexSansTC-Regular.ttf);font-display:swap}
-@font-face{font-family:PlexTC;src:url(./fonts/IBMPlexSansTC-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url(./fonts/NotoSansSC-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url(./fonts/NotoSansSC-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(./fonts/NotoSerifSC-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Serif SC";src:url(./fonts/NotoSerifSC-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans SC";src:url(./fonts/IBMPlexSansSC-Regular.ttf);font-display:swap}
+@font-face{font-family:"IBM Plex Sans SC";src:url(./fonts/IBMPlexSansSC-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"LXGW WenKai";src:url(./fonts/LXGWWenKai-Regular.ttf);font-display:swap}
+@font-face{font-family:"LXGW WenKai";src:url(./fonts/LXGWWenKai-Medium.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans TC";src:url(./fonts/IBMPlexSansTC-Regular.ttf);font-display:swap}
+@font-face{font-family:"IBM Plex Sans TC";src:url(./fonts/IBMPlexSansTC-Bold.ttf);font-weight:700;font-display:swap}
 
 /* Single-document session controls */
 [hidden] {display:none!important}

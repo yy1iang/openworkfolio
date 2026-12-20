@@ -1,4 +1,15 @@
 
+// Keep saved IDs stable. The same family names are used in CSS, SVG and Word.
+export const DEFAULT_CJK = 'zh-noto-sans';
+export const CHINESE_FONT_PRESETS = [
+  {id:DEFAULT_CJK, name:'Noto Sans SC', label:'Noto Sans SC (思源黑体)', guide:'font.guideNotoSans'},
+  {id:'zh-noto-serif', name:'Noto Serif SC', label:'Noto Serif SC (思源宋体)', guide:'font.guideNotoSerif'},
+  {id:'sc', name:'IBM Plex Sans SC', label:'IBM Plex Sans SC (简体)', guide:'font.guidePlexSc'},
+  {id:'zh-wenkai', name:'LXGW WenKai', label:'LXGW WenKai (霞鹜文楷)', guide:'font.guideWenKai', emphasis:'Medium'},
+  {id:'tc', name:'IBM Plex Sans TC', label:'IBM Plex Sans TC (繁體)', guide:'font.guidePlexTc'},
+];
+export const chinesePreset = id => CHINESE_FONT_PRESETS.find(p => p.id === id);
+
 // Primary web faces for the three logical families.
 const PRIMARY = {
   sans: 'Helvetica, Arial',
@@ -41,7 +52,7 @@ export function svgFontAttrs(spec) {
 }
 
 export function isCJKFamily(fam) {
-  return fam === 'cjk' || fam === 'sc' || fam === 'tc';
+  return fam === 'cjk' || !!chinesePreset(fam);
 }
 
 export function cjkFontSpec(spec) {
@@ -73,11 +84,12 @@ export function presetGeneric(fam) {
 }
 
 function familyStack(fam, cjkFam) {
-  const face = (isCJKFamily(fam) ? fam : cjkFam) === 'tc' ? 'PlexTC' : 'PlexSC';
-  if (isCJKFamily(fam)) return face + ', sans-serif';
-  return PRIMARY[fam] + ', ' + face + ', ' + GENERIC[fam];
+  const cjk = isCJKFamily(fam);
+  const preset = chinesePreset(cjk ? fam : cjkFam) || chinesePreset(DEFAULT_CJK);
+  const faces = preset.id === DEFAULT_CJK ? preset.name : preset.name + ', ' + chinesePreset(DEFAULT_CJK).name;
+  return cjk ? faces + ', sans-serif' : PRIMARY[fam] + ', ' + faces + ', ' + GENERIC[fam];
 }
 
 export function getResolvedEmbedFamily(family) {
-  return family === 'tc' ? 'IBM Plex Sans TC' : family === 'sc' ? 'IBM Plex Sans SC' : null;
+  return chinesePreset(family)?.name || null;
 }
