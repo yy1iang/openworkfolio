@@ -68,6 +68,7 @@ test('JSON round trip, unsafe properties, field limits and contact masking',()=>
   assert.throws(()=>fromJSON(JSON.stringify(cv)));
 });
 test('Pages artifact contains only the static application and optional Worker URL',async()=>{
+  const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
   const root=await mkdtemp(join(tmpdir(),'owf-test-'));
   const endpoint='https://openworkfolio-ai.example.workers.dev/edit';
   for (const url of ['',endpoint]) {
@@ -75,6 +76,7 @@ test('Pages artifact contains only the static application and optional Worker UR
     await prepare(dir,url);
     const html=await readFile(join(dir,'index.html'),'utf8');
     assert.equal(html.includes('https://openworkfolio-ai.example.workers.dev'),!!url);
+    assert.ok(html.includes(`id="app-version">v${version}</span>`));
     const files=await readdir(dir,{recursive:true});
     assert.ok(files.includes('fonts/LICENSE.txt'));
     for(const file of files) {

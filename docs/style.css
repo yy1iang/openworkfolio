@@ -16,7 +16,8 @@
 [hidden] {display:none!important}
 .file-menu .export-menu-list{left:0;right:auto;transform-origin:top left}
 .file-menu .back-btn{padding:0 6px 0 0;gap:0;border-color:transparent}
-.wordmark{display:block;width:clamp(132px,34vw,175px);height:auto}
+.wordmark{display:block;width:clamp(116px,34vw,175px);height:auto}
+#app-version{margin:0 6px 0 3px;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 [data-theme="dark"] .wordmark tspan{fill:#80aaff}
 [data-theme="dark"] .wordmark tspan:nth-child(2){fill:#f1f5f9}
 .export-menu:not(.open) .export-menu-list,.account-menu:not(.open) .account-popover{visibility:hidden}
@@ -38,6 +39,9 @@
 #tailor-drawer-host label{display:grid;gap:6px;font-size:13px}
 .preview:has(.page[style*="width"]) {max-width:none;align-self:safe center}
 #preview .page[style*="width"]{max-width:none}
+@media screen and (min-width:961px) and (max-width:1100px){
+ .studio-actions .hide-narrow{display:none}
+}
 @media screen and (max-width:960px){
  html,body{height:100dvh;min-height:0;overflow:hidden}
  .topbar{padding:8px 12px;gap:6px}
@@ -78,6 +82,8 @@
 }
 @media screen and (max-width:420px){
  .topbar{padding-inline:8px}
+ .topbar-left{gap:5px}
+ #app-version{font-size:10px;padding:2px 4px;margin-inline:2px 4px}
  .actions .btn{font-size:11px;padding:6px 5px}
  .actions .btn-icon,#account-name,#btn-account-menu .caret{display:none}
  #btn-account-menu::before{content:"⚙";font-size:15px}
@@ -105,6 +111,7 @@ body {grid-template-columns:minmax(0,1fr)}
   .preview-wrap .preview{flex-shrink:0}
 }
 @media screen and (max-width:360px){
+  .doc-title-name{display:none}
   .actions .btn{padding-inline:4px}
   .topbar .actions{gap:2px}
   .pane-tab{padding-inline:5px}

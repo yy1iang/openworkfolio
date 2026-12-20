@@ -64,6 +64,17 @@ const shot=async name=>{
   await writeFile(process.env.SHOTS+'/'+name+'.png',Buffer.from(await drive('/screenshot'),'base64'));
 };
 const ready=()=>wait('document.querySelector("#preview svg") && document.fonts.status==="loaded"');
+const checkVersion=async()=>{
+  const label=await js(`const badge=document.querySelector('#files .wordmark + #app-version');
+    const rect=badge.getBoundingClientRect();
+    const storage=document.getElementById('save-indicator').getBoundingClientRect();
+    const actions=document.querySelector('.actions').getBoundingClientRect();
+    return {text:badge.textContent,visible:rect.width>0 && rect.height>0 &&
+      rect.left>=badge.previousElementSibling.getBoundingClientRect().right &&
+      rect.right<=storage.left && (storage.right<=actions.left || storage.bottom<=actions.top)};`);
+  assert.match(label.text,/^v\d+\.\d+\.\d+$/);
+  assert.ok(label.visible);
+};
 const sizes=(width,height)=>drive('/window/rect',{width,height});
 try{
   session='/session/'+(await drive('/session',{capabilities:{alwaysMatch:{browserName:'firefox','moz:firefoxOptions':{args:['-headless'],prefs:{'intl.accept_languages':'en-US'}}}}})).sessionId;
@@ -73,6 +84,7 @@ try{
   await ready();
   await js('document.getElementById("btn-export-menu").click()');
   await new Promise(r=>setTimeout(r,300));
+  await checkVersion();
   await shot('Export');
   await js('document.getElementById("btn-export-menu").click()');
   assert.equal(await js('return document.querySelectorAll(".outline-pill").length'),6);
@@ -451,9 +463,12 @@ try{
   await js('document.getElementById("btn-tailor").click()');
   await shot('Tailor');
   await js('document.querySelector(".tailor-panel button").click()');
+  await sizes(965,900);
+  await checkVersion();
   await sizes(480,900);
   await new Promise(r=>setTimeout(r,300));
   assert.ok(await js('return document.getElementById("tab-preview").getBoundingClientRect().right <= innerWidth && document.getElementById("btn-account-menu").getBoundingClientRect().right<=innerWidth'));
+  await checkVersion();
   await shot('Mobile');
   await click('#save-indicator');
   await shot('MobileStorage');
