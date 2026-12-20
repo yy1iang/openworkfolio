@@ -379,6 +379,7 @@ input[type="text"]:focus, input[type="url"]:focus, input[type="password"]:focus,
 .rich-editor:focus-within { border-color: transparent; box-shadow: none; }
 @property --polish-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes polish-sweep { to { --polish-angle: 360deg; } }
+#modal:has(#send[aria-busy="true"]),
 .rich-editor.polishing,
 .import-panel.working,
 .tailor-panel.tailoring {
@@ -388,6 +389,11 @@ input[type="text"]:focus, input[type="url"]:focus, input[type="password"]:focus,
     conic-gradient(from var(--polish-angle), #4285f4, #9b72cb, #d96570, #f2a60c, #669df6, #34a853, #4285f4) border-box;
   box-shadow: 0 0 16px rgba(103, 111, 255, 0.35);
   animation: polish-sweep 2.4s linear infinite;
+}
+/* Offset the two extra border pixels so the dialog contents stay in place. */
+#modal:has(#send[aria-busy="true"]) { padding: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  #modal:has(#send[aria-busy="true"]) { animation: none; }
 }
 .rich-editor.polishing { margin: -2px; padding: 4px; border-radius: 12px; transform: scale(0.98); }
 .panel-body-content:has(.rich-editor.polishing) { overflow: visible; }

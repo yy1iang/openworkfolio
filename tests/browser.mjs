@@ -10,7 +10,7 @@ import worker from '../worker/index.mjs';
 
 const wd='http://127.0.0.1:'+(process.env.DRIVER_PORT||4476);
 const requests=[],payloads=[],models=[];
-let allowAI=true;
+let allowAI=true, holdResponse;
 const api=createServer(async(req,res)=>{
   requests.push(req.url);
   if(req.url==='/edit'){
@@ -19,6 +19,7 @@ const api=createServer(async(req,res)=>{
     const request=new Request(apiOrigin+'/edit',{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined});
     const reply=await worker.fetch(request,{SITE_ORIGIN:origin,LIMITER:{limit:async()=>({success:allowAI})},
       AI:{run:async(model,input)=>{models.push(model);payloads.push(JSON.parse(input.messages[1].content));return {response:'Edited locally.'};}}});
+    if(holdResponse) await holdResponse.promise;
     res.writeHead(reply.status,Object.fromEntries(reply.headers));
     res.end(await reply.text());return;
   }
@@ -199,8 +200,21 @@ try{
   assert.equal(payloads.length,0);
   assert.match(await js('return document.querySelector("dialog").textContent'), /Test provider/);
   assert.equal(await js('return document.querySelector("dialog textarea").value.includes("Private Draft")'),false);
-  await js('document.querySelectorAll("dialog textarea")[1].value="UI design";document.getElementById("send").click()');
+  const ring=()=>js(`const style=getComputedStyle(document.getElementById('modal'));
+    return {animated:style.animationName==='polish-sweep',colorful:style.backgroundImage.includes('conic-gradient')};`);
+  const idle={animated:false,colorful:false};
+  assert.deepEqual(await ring(),idle);
+  holdResponse=Promise.withResolvers();
+  try {
+    await js('document.querySelectorAll("dialog textarea")[1].value="UI design";document.getElementById("send").click()');
+    assert.deepEqual(await ring(),{animated:true,colorful:true});
+    await shot('Polishing');
+  } finally {
+    holdResponse.resolve();
+    holdResponse=null;
+  }
   await wait('document.querySelector("dialog textarea")?.value==="Edited locally."');
+  assert.deepEqual(await ring(),idle);
   assert.equal(payloads.length,1);
   assert.deepEqual(Object.keys(payloads[0]).sort(),['job','text']);
   assert.equal(payloads[0].job,'UI design');
@@ -212,7 +226,18 @@ try{
   allowAI=false;
   await js(`document.querySelector('button[aria-label="AI polish"]').click();document.getElementById('send').click()`);
   await wait('document.querySelector("dialog").textContent.includes("AI limit reached")');
-  await js('document.querySelector("dialog button").click()');
+  assert.deepEqual(await ring(),idle);
+  holdResponse=Promise.withResolvers();
+  try {
+    await js("document.getElementById('send').click()");
+    assert.deepEqual(await ring(),{animated:true,colorful:true});
+    await js('document.querySelector("dialog button").click()');
+    assert.deepEqual(await ring(),idle);
+  } finally {
+    holdResponse.resolve();
+    holdResponse=null;
+  }
+  console.log('AI polish ring verified during writing, after success, on error, retry and cancellation');
   assert.equal(payloads.length,1);
   assert.equal(await js('return inputFor("basics.summary").textContent'),'Edited locally.');
   assert.equal(await js('return localStorage.length+sessionStorage.length+document.cookie.length'),0);

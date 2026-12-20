@@ -114,6 +114,7 @@ export function assist(input,basics,drawer=null) {
     }
     picker.disabled=send.disabled=true;
     text.area.readOnly=job.area.readOnly=true;
+    send.setAttribute('aria-busy','true');
     feedback.textContent=t('Writing…','生成中…');
     try {
       const response=await fetch(workerURL,{
@@ -143,6 +144,7 @@ export function assist(input,basics,drawer=null) {
         error.message==='429' ? t('AI limit reached. Try again later.','AI 请求次数已达上限，请稍后再试。') :
         t('AI is unavailable. Your original text is unchanged.','AI 暂不可用，原文已保留。');
     } finally {
+      send.removeAttribute('aria-busy');
       picker.disabled=send.disabled=false;
       text.area.readOnly=job.area.readOnly=false;
     }
