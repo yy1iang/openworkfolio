@@ -93,15 +93,41 @@ try{
   await js('document.getElementById("btn-theme").click()');
   await js('document.getElementById("btn-language").click();document.getElementById("tab-content").click()');
   await ready();
+  // A workspace switch must not translate even the untouched example.
+  const firstTitle=()=>js('return document.querySelector(".section-head .section-title").value');
+  const rename=async(title,selector='.section-head .rename-section')=>{
+    await js('document.querySelector(arguments[0]).click()',selector);
+    assert.ok(await js('const f=document.activeElement;return f.matches(".section-title") && f.selectionStart===0 && f.selectionEnd===f.value.length'));
+    await js('const f=document.activeElement;f.value=arguments[0];f.dispatchEvent(new Event("input",{bubbles:true}))',title);
+  };
+  assert.equal(await firstTitle(),'Experience');
+  assert.equal(await js('return inputFor("basics.name").value'),'Alex Chen');
+  assert.equal(await js('return document.documentElement.lang'),'zh-CN');
   await shot('Chinese');
+  await rename('Career history');
+  assert.match(await js('return document.querySelector(".outline-pill[draggable]").textContent'),/Career history/);
+  await js('document.querySelector(".section-head").scrollIntoView({block:"start"})');
+  await shot('Rename');
   await js('document.getElementById("save-indicator").click()');
   assert.match(await js('return document.getElementById("modal").textContent'),/保存在此浏览器/);
   await shot('ChineseStorage');
   await js('document.querySelector("#modal button").click()');
   await js('document.getElementById("btn-language").click();document.getElementById("tab-design").click()');
+  assert.equal(await firstTitle(),'Career history');
+  await js('document.getElementById("btn-undo").click()');
+  assert.equal(await firstTitle(),'Experience');
+  await js('document.getElementById("btn-redo").click()');
+  assert.equal(await firstTitle(),'Career history');
   for(let n=0;n<5;n++){
     await js('document.querySelectorAll(".template-card")[arguments[0]].click()',n);
     assert.ok(await js('return document.querySelector("#preview svg").textContent.includes("Alex Chen")'));
+    assert.match(await js('return document.getElementById("preview").textContent'),/career history/i);
+    if (await js(`return !!document.querySelector('[data-src="basics.contactTitle"].section-title')`)) {
+      await js('document.getElementById("tab-content").click()');
+      await rename('联系方式','.panel-body-content > .section-name .rename-section');
+      assert.match(await js('return document.getElementById("preview").textContent'),/联系方式/);
+      await js('document.getElementById("tab-design").click()');
+    }
   }
   await js('document.getElementById("btn-language").click();document.getElementById("btn-sample").click();document.getElementById("dialog-confirm").click()');
   await ready();
@@ -117,6 +143,10 @@ try{
     };
     HTMLAnchorElement.prototype.click=()=>{};
     document.getElementById('btn-pdf').click();`,args:[]});
+  assert.equal(await firstTitle(),'工作经历');
+  await rename('职业履历');
+  await js('document.getElementById("btn-language").click()');
+  assert.equal(await firstTitle(),'职业履历');
   const bytes=await exportPDF();
   for(const [id,signature] of [['docx','UEsD'],['eps','JSFQ'],['png','iVBO'],['svg','PHN2']]){
     const output=await drive('/execute/async',{script:`
@@ -134,7 +164,9 @@ try{
   }
   const pdf=tmpdir()+'/'+randomUUID()+'.pdf';
   await writeFile(pdf,Buffer.from(bytes,'base64'));
-  assert.match(execFileSync('pdftotext',[pdf,'-'],{encoding:'utf8'}).replace(/\s/g,''),/陈思远/);
+  const pdfText=execFileSync('pdftotext',[pdf,'-'],{encoding:'utf8'}).replace(/\s/g,'');
+  assert.match(pdfText,/陈思远/);
+  assert.match(pdfText,/职业履历/);
   assert.match(execFileSync('pdffonts',[pdf],{encoding:'utf8'}),/IBMPlexSansSC/);
   console.log('Searchable PDF verified',pdf);
   await js(`document.getElementById('tab-design').click();
@@ -143,8 +175,7 @@ try{
   await ready();
   const tc=await exportPDF();
   assert.match(execFileSync('pdffonts',['-'],{input:Buffer.from(tc,'base64'),encoding:'utf8'}),/IBMPlexSansTC/);
-  await js(`document.getElementById('btn-language').click();
-    window.edit=(id,value)=>{const field=inputFor(id);if (field.isContentEditable) field.textContent=value;else field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));};
+  await js(`window.edit=(id,value)=>{const field=inputFor(id);if (field.isContentEditable) field.textContent=value;else field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));};
     edit('basics.name','Private Draft');
     edit('basics.summary','Private Draft alex@example.com +86 138 0000 0000 Designed a dashboard.');
     document.querySelector('button[aria-label="AI polish"]').click();`);
@@ -174,6 +205,7 @@ try{
     document.getElementById('storage-save').click();`);
   const saved=await drive('/execute/async',{script:'const done=arguments[0];window.backup.text().then(done)',args:[]});
   assert.equal(JSON.parse(saved).basics.summary,'Edited locally.');
+  assert.equal(JSON.parse(saved).sections[0].title,'职业履历');
   await js(`const backup=arguments[0];
     document.getElementById('files').click();
     HTMLInputElement.prototype.click=function(){
@@ -187,6 +219,7 @@ try{
   await wait('!document.getElementById("dialog").hidden');
   await js('document.getElementById("dialog-confirm").click()');
   assert.equal(await js('return inputFor("basics.name").value'),'Private Draft');
+  assert.equal(await firstTitle(),'职业履历');
   await js(`edit('basics.name','Undo me');document.getElementById('btn-undo').click()`);
   assert.equal(await js('return inputFor("basics.name").value'),'Private Draft');
   await js('document.getElementById("btn-redo").click()');
@@ -244,8 +277,14 @@ try{
   assert.ok(await js('return document.getElementById("btn-undo").disabled && document.getElementById("btn-redo").disabled'));
   await js('document.getElementById("btn-library").click()');
   assert.equal(await js('return document.querySelectorAll(".project-row").length'),0);
-  await js('document.querySelector("dialog button").click();document.querySelector(".add-section .add-btn").click()');
+  await js('document.querySelector("dialog button").click();document.getElementById("btn-language").click();document.querySelector(".add-section .add-btn").click()');
   assert.equal(await js('return document.querySelectorAll(".item-card").length'),1);
+  assert.equal(await firstTitle(),'Experience');
+  assert.ok(await js('return document.activeElement.matches(".section-title")'));
+  await rename('职业发展');
+  await js('document.getElementById("btn-language").click()');
+  assert.equal(await firstTitle(),'职业发展');
+  console.log('Section names passed across workspace languages, all templates, undo, JSON and PDF');
   await js('document.getElementById("btn-sample").click();document.getElementById("dialog-confirm").click()');
   await ready();
   // No database access on a private visit, even after editing.
@@ -262,6 +301,7 @@ try{
     await wait('document.querySelector(".cv-grid")');
   };
   assert.equal(await mode(),'private');
+  await rename('Work highlights');
   await setName('Browser CV');
   const databases=()=>drive('/execute/async',{script:'const done=arguments[0]; indexedDB.databases().then(items=>done(items.map(x=>x.name)))',args:[]});
   assert.deepEqual(await databases(),[]);
@@ -290,6 +330,7 @@ try{
   await click('#dialog-confirm');
   await savedCV();
   assert.equal(await nameValue(),'First CV');
+  assert.equal(await firstTitle(),'Work highlights');
   await setName('Second CV');
   await savedCV();
   await openGallery();

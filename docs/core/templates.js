@@ -615,8 +615,8 @@ function modern(data, pageW, pageH) {
     doc.y += PH + 10;
   }
   // Contact
-  doc.source('basics.email');
-  heading(doc, 'Contact', thSide);
+  doc.source('basics.contactTitle');
+  heading(doc, b.contactTitle ?? 'Contact', thSide);
   doc.source(null);
   contactList(doc, contactItems(b), thSide, { size: 9, lineHeight: 13, color: thSide.sub });
   // Sidebar sections: skills + education

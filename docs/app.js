@@ -4,7 +4,7 @@ import {serializeCV,readCV} from './storage.js';
 import {sample} from './sample.js';
 import {assist,aiPrivacy} from './ai.js';
 import {openProjects, clearProjects} from './projects.js';
-import {dialog, close, button, el as node, t as label} from './ui.js';
+import {dialog, close, button, icon, el as node, t as label} from './ui.js';
 import { TEMPLATES, buildDoc } from './core/templates.js';
 import { PAGE_SIZES } from './core/layout.js';
 import { docToPages, docToSVG } from './core/render-svg.js';
@@ -25,9 +25,8 @@ const CHINESE_FONT_PRESETS = [
   {id:'tc', label:'IBM Plex Sans TC (繁體)', recommended:true},
 ];
 const sampleData = () => sample(getLocale() === 'zh');
-const newSection = type => ({type, id:uid(), title:schemaLabel(type), items:[SECTION_SCHEMAS[type].blank()]});
+const newSection = type => ({type, id:uid(), title:SECTION_SCHEMAS[type].label, items:[SECTION_SCHEMAS[type].blank()]});
 let state = sampleData();
-let demo = true;
 let generation = 0;
 let editorTab = 'content';
 let previewCanvas, storage;
@@ -98,7 +97,6 @@ function renderPreview(data = state, opts = {}) {
 }
 const onEdit = () => {
   syncDocIdentity();
-  demo = false;
   renderPreview();
   pushDebouncedHistory();
 };
@@ -111,7 +109,6 @@ function onStructure(recordHistory = true) {
   }
   syncDocIdentity();
   buildForm();
-  demo = false;
   renderPreview();
 }
 
@@ -123,7 +120,6 @@ function applyHistorySnapshot(snap) {
   syncHistoryButtons();
   buildForm();
   renderPreview();
-  demo = false;
 }
 
 function undoDoc() { history.push(state); applyHistorySnapshot(history.undo(state)); }
@@ -534,7 +530,7 @@ function buildSectionOutline() {
       onclick: () => reveal(key, key),
     }, [
       el('span', { class: 'outline-grip', 'aria-hidden': 'true' }, '⋮⋮'),
-      el('span', {}, sec.title || schemaLabel(sec.type)),
+      el('span', {}, sec.title || SECTION_SCHEMAS[sec.type].label),
     ]);
 
     pill.addEventListener('dragstart', (e) => {
@@ -573,6 +569,24 @@ function buildSectionOutline() {
   );
 }
 
+function sectionTitleField(value, src, rename) {
+  const name = label('Section name', '版块名称');
+  const input = el('input', {
+    class: 'section-title', type: 'text', value, 'data-src': src,
+    'aria-label': name, placeholder: name, maxlength: 80,
+  });
+  input.addEventListener('input', () => {
+    rename(input.value);
+    onEdit();
+  });
+  const edit = label('Rename section', '重命名版块');
+  const pencil = el('button', {
+    type: 'button', class: 'rename-section', title: edit, 'aria-label': edit,
+    onclick: () => { input.focus(); input.select(); },
+  }, icon('pen'));
+  return el('div', { class: 'section-name' }, [input, pencil]);
+}
+
 function basicsPanel() {
   const wrap = el('div', { class: 'panel', 'data-src': 'basics' });
   const body = el('div', { class: 'panel-body' });
@@ -585,6 +599,11 @@ function basicsPanel() {
   content.appendChild(photoField(b));
   content.appendChild(textField(b, 'name', t('basics.name'), { placeholder: t('basics.namePlaceholder'), src: 'basics.name' }));
   content.appendChild(textField(b, 'title', t('basics.headline'), { placeholder: t('basics.headlinePlaceholder'), src: 'basics.title' }));
+  if (state.meta.template === 'modern') {
+    content.appendChild(sectionTitleField(b.contactTitle ?? 'Contact', 'basics.contactTitle', value => {
+      b.contactTitle = value;
+    }));
+  }
   const row = el('div', { class: 'field-row' });
   row.appendChild(textField(b, 'email', t('basics.email'), { half: true, src: 'basics.email' }));
   row.appendChild(textField(b, 'phone', t('basics.phone'), { half: true, src: 'basics.phone' }));
@@ -660,21 +679,17 @@ function sectionPanel(section, index) {
   const body = el('div', { class: 'panel-body' });
   const content = el('div', { class: 'panel-body-content' });
 
-  const titleInput = el('input', { class: 'section-title', type: 'text', value: section.title, 'data-src': `sec.${section.id}.title` });
-  titleInput.addEventListener('input', () => {
-    section.title = titleInput.value;
-    buildSectionOutline();
-    onEdit();
-  });
-
   const head = el('div', { class: 'section-head' }, [
     collapseButton(`section:${section.id}`, wrap, body),
-    titleInput,
+    sectionTitleField(section.title, `sec.${section.id}.title`, value => {
+      section.title = value;
+      buildSectionOutline();
+    }),
     el('div', { class: 'item-actions' }, [
       iconBtn('↑', t('action.moveSectionUp'), () => { move(state.sections, index, -1); onStructure(); }),
       iconBtn('↓', t('action.moveSectionDown'), () => { move(state.sections, index, 1); onStructure(); }),
       iconBtn('✕', t('action.deleteSection'), async () => {
-        if (!await confirmDialog(t('section.deleteConfirm', { title: section.title || schemaLabel(section.type) }))) return;
+        if (!await confirmDialog(t('section.deleteConfirm', { title: section.title || schema.label }))) return;
         state.sections.splice(index, 1);
         onStructure();
       }, 'danger'),
@@ -710,9 +725,11 @@ function addSectionPanel() {
       onclick: () => {
         if (state.sections.length >= 35) return flash(label('Section limit reached','已达栏目数量上限'));
         const section = newSection(sel.value);
-        if (getLocale() === 'zh') section.title = schemaLabel(sel.value);
         state.sections.push(section);
         onStructure();
+        const title = $('form').querySelector(`[data-src="sec.${section.id}.title"]`);
+        title.focus();
+        title.select();
       },
     }, `+ ${t('action.addSection')}`),
   );
@@ -729,7 +746,7 @@ function buildForm() {
   form.appendChild(addSectionPanel());
   for (const input of form.querySelectorAll('input')) {
     input.autocomplete = 'off';
-    if (input.type==='text' || input.type==='url') input.maxLength = input.matches('.csv') ? 12000 : input.matches('.section-title') ? 80 : 240;
+    if (!input.hasAttribute('maxlength') && (input.type==='text' || input.type==='url')) input.maxLength = input.matches('.csv') ? 12000 : 240;
   }
   syncDocIdentity();
   syncHistoryButtons();
@@ -936,8 +953,7 @@ function init() {
 
   storage = setupStorage({
     getCV:()=>state, reset, slug, flash, clearTab, confirm:confirmDialog,
-    downloadJSON:saveJSON, thumbnail:doc=>docToPages(currentDoc(doc))[0],
-    freezeSample:()=>{demo=false;}
+    downloadJSON:saveJSON, thumbnail:doc=>docToPages(currentDoc(doc))[0]
   });
   applyShellLocale();
   initMenus();
@@ -960,7 +976,6 @@ function init() {
     const val = e.target.value.trim().slice(0, 80);
     if (val) state.meta.label = val;
     else delete state.meta.label;
-    demo = false;
     pushDebouncedHistory();
   });
 
@@ -979,10 +994,6 @@ function init() {
   $('btn-library').onclick = () => library();
   $('btn-language').onclick = () => {
     setLocale(getLocale() === 'zh' ? 'en' : 'zh');
-    if (demo) {
-      state = sampleData();
-      history.reset(state);
-    }
     templateThumbCache.clear();
     applyShellLocale();
     buildForm();
@@ -1073,11 +1084,10 @@ function initMenus(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape') hide();});
 }
 
-function reset(next,example=false){
+function reset(next){
   generation++;
   activeTailor?.();
   state=next;
-  demo=example;
   history.reset(state);
   collapsedPanels.clear();
   activeOutlineKey='basics';
@@ -1089,8 +1099,8 @@ function reset(next,example=false){
   $('form').scrollTop=0;
   document.querySelector('.preview-wrap').scrollTop=0;
 }
-function replaceWith(doc,example=false){return storage.replace(doc,example);}
-function loadSample(){return replaceWith(sampleData(),true);}
+function replaceWith(doc){return storage.replace(doc);}
+function loadSample(){return replaceWith(sampleData());}
 function clearTab(){
   clearProjects();
   reset(empty());

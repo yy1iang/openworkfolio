@@ -4,6 +4,7 @@ import {readdir,readFile,mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {sample} from '../docs/sample.js';
+import {buildDOCXBytes} from '../docs/core/render-docx.js';
 import {fromJSON,redact} from '../docs/model.js';
 import {prepare} from '../scripts/configure.mjs';
 import {provision} from '../worker/setup.mjs';
@@ -207,4 +208,16 @@ test('Polish rejects incomplete or refused model responses',async()=>{
     assert.equal(response.status,502);
     assert.equal(await response.text(),'');
   }
+});
+
+test('User headings survive JSON import and DOCX export with the existing title limit',()=>{
+  const cv=sample(false);
+  cv.sections[0].title='职业经历 & Consulting';
+  cv.basics.contactTitle='联系方式';
+  const copy=fromJSON(serializeCV(cv));
+  assert.equal(copy.sections[0].title,cv.sections[0].title);
+  assert.equal(copy.basics.contactTitle,cv.basics.contactTitle);
+  assert.match(new TextDecoder().decode(buildDOCXBytes(copy)),/职业经历 &amp; CONSULTING/);
+  cv.basics.contactTitle='X'.repeat(81);
+  assert.throws(()=>fromJSON(JSON.stringify(cv)),/Invalid field/);
 });

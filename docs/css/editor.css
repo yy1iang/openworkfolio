@@ -241,16 +241,28 @@ body.tailoring-mode .design-pane { display: none !important; }
 .panel.collapsed .section-head { margin-bottom: 0; }
 
 .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.section-title {
+.section-name { position: relative; flex: 1; min-width: 0; }
+.panel-body-content > .section-name { margin-bottom: 10px; }
+.section-name .section-title {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 12.5px;
-  letter-spacing: 0;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  padding: 4px 6px !important;
+  padding: 5px 34px 5px 9px;
 }
-.section-title:hover { background: var(--rail) !important; }
+.rename-section {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.rename-section svg { width: 15px; height: 15px; }
+.rename-section:is(:hover, :focus-visible) { color: var(--primary); background: var(--primary-soft); }
 .item-actions { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 .icon-btn {
   width: 26px;
