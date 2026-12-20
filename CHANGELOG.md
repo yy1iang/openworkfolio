@@ -1,43 +1,50 @@
 # OpenWorkfolio changelog
 
-A substantial capability or design milestone advances the minor version and resets
-the patch number. Refinements and fixes advance the patch number.
+The public editor launched as v2.2.0. Related changes are grouped into patch
+releases in the v2.2 series. The commit IDs below refer to the source history.
 
-## [v2.5.2] — 2026-12-20
+## [v2.2.5] — 2026-12-20
 
-The logo menu now shows the OpenWorkfolio version on desktop and mobile.
-The first label displayed the inherited CV Studio version, v2.1.5.
-This release corrects the label and package version using the index below.
+- Restored the animated border while AI Polish is writing. With reduced motion enabled, the border stays colorful and still.
+- Added the version next to the logo and adjusted the toolbar for narrow screens.
+- Corrected the package, header and release index to follow the v2.2 series.
 
-## Release index
+## [v2.2.4] — 2026-12-20
 
-The index maps changes to versions retroactively from the v2.1.5 baseline.
-Publishing the same changes to GitHub Pages does not advance the version again.
+- Made résumé headings editable and independent of the workspace language.
+- Added Noto Sans SC, Noto Serif SC and LXGW WenKai alongside IBM Plex Sans SC and TC. New CVs default to Noto Sans SC.
+- Switched to the lowercase website address.
 
-| Version | Date | Commit | Change |
-| --- | --- | --- | --- |
-| `v2.5.2` | 2026-12-20 | `c2a0692` | Show the version next to the logo and adjust the toolbar for narrow screens. |
-| `v2.5.1` | 2026-12-20 | `5ae3b11` | Restore the animated AI Polish border and respect reduced motion. |
-| `v2.5.0` | 2026-12-20 | `b3fec8b` | Add Noto Sans SC, Noto Serif SC and LXGW WenKai, default to Noto Sans SC, and use the lowercase site address. |
-| `v2.4.1` | 2026-12-20 | `bdb3230` | Keep editable résumé headings independent of the workspace language. |
-| `v2.4.0` | 2026-12-20 | `8a9cb75` | Add local hosting with guided setup for an optional AI provider and model. |
-| `v2.3.2` | 2026-12-19 | `17697eb` | Center the README logo and provide light and dark variants. |
-| `v2.3.1` | 2026-12-19 | `9fc2038` | Use Gemma 4 26B for Polish and Tailor and reject incomplete suggestions. |
-| `v2.3.0` | 2026-12-19 | `278438d` | Add optional browser autosave, a gallery and editable local files. Keep private sessions as the default. |
-| `v2.2.1` | 2026-12-19 | `1c248a0` | Preserve Chinese when polishing Chinese résumé text. |
-| `v2.2.0` | 2026-12-19 | `5ec0be0` | Launch the bilingual GitHub Pages editor with in-memory editing, local exports and optional Cloudflare Workers AI. |
+## [v2.2.3] — 2026-12-20
 
-## [v2.3.0] — 2026-12-19
+- Switched the hosted Polish and Tailor features to Gemma 4 26B and added checks for incomplete suggestions.
+- Added self-hosting with guided setup for an optional AI provider and model. Credentials stay on the local server.
+- Centered the README logo and added light and dark variants.
+
+## [v2.2.2] — 2026-12-19
 
 - Added an optional browser gallery with autosave, thumbnails, duplication and deletion. Each visit starts private.
 - Added editable computer files with permission-based autosave, manual JSON downloads and checks for conflicting edits.
 
+## [v2.2.1] — 2026-12-19
+
+- Preserved Chinese when polishing selected Chinese résumé text.
+
 ## [v2.2.0] — 2026-12-19
 
-- Adopted the split editor with Content and Design tabs, draggable sections, rich text, per-field fonts, photo cropping, undo and redo, click-to-edit preview and zoom.
-- Added a temporary Project Library, a Tailor drawer for reviewed text, a mobile Preview tab, a dark theme and Word, SVG, EPS, PNG and print exports.
+- Launched the bilingual GitHub Pages editor with private in-memory editing, five templates, JSON backups, portrait photos and client-side Chinese font embedding.
+- Added Content and Design tabs, draggable sections, rich text, per-field fonts, photo cropping, undo and redo, click-to-edit preview, zoom and a mobile Preview tab.
+- Added a temporary Project Library, a Tailor drawer, a dark theme and optional reviewed AI edits through Cloudflare Workers AI.
+- Supported searchable PDF, Word, SVG, EPS, PNG and print exports.
+- Added GitHub Pages packaging, synthetic browser checks and offline tests.
 
-- Added the English and Chinese single-session résumé editor with five layouts, live preview, JSON backups, portrait photos and searchable PDF export.
-- Added local Chinese font embedding, selectable Simplified and Traditional faces, and reset on navigation.
-- Added optional reviewed AI edits through a separate Cloudflare Worker, with origin, size and rate limits.
-- Added manual GitHub Pages packaging, synthetic browser checks and offline tests.
+## Release index
+
+| Version | Date | Source commits | Change |
+| --- | --- | --- | --- |
+| [v2.2.5](https://github.com/yy1iang/openworkfolio/tree/v2.2.5) | 2026-12-20 | `5ae3b11`, `c2a0692`, `97ff241` | AI Polish border, version label and release numbering |
+| [v2.2.4](https://github.com/yy1iang/openworkfolio/tree/v2.2.4) | 2026-12-20 | `bdb3230`, `b3fec8b` | Editable headings and Chinese typography |
+| [v2.2.3](https://github.com/yy1iang/openworkfolio/tree/v2.2.3) | 2026-12-20 | `9fc2038`, `17697eb`, `8a9cb75` | Hosted AI, README branding and self-hosting |
+| [v2.2.2](https://github.com/yy1iang/openworkfolio/tree/v2.2.2) | 2026-12-19 | `278438d` | Browser and local file storage |
+| [v2.2.1](https://github.com/yy1iang/openworkfolio/tree/v2.2.1) | 2026-12-19 | `1c248a0` | Chinese polishing fix |
+| [v2.2.0](https://github.com/yy1iang/openworkfolio/tree/v2.2.0) | 2026-12-19 | `5ec0be0` | Public editor launch |
