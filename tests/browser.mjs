@@ -30,8 +30,8 @@ let connected=true;
 const app=createServer(async(req,res)=>{
   requests.push(req.url);
   if(req.url==='/leave'){res.end('Left');return;}
-  const path=req.url.slice('/OpenWorkfolio/'.length)||'index.html';
-  if(!req.url.startsWith('/OpenWorkfolio/')|| !/^[\w./-]+$/.test(path)||path.includes('..')){res.writeHead(404);res.end();return;}
+  const path=req.url.slice('/openworkfolio/'.length)||'index.html';
+  if(!req.url.startsWith('/openworkfolio/')|| !/^[\w./-]+$/.test(path)||path.includes('..')){res.writeHead(404);res.end();return;}
   try {
     let body=await readFile(new URL('../docs/'+path,import.meta.url));
     if(connected && path==='index.html') body=body.toString().replace("connect-src 'self'","connect-src 'self' "+apiOrigin);
@@ -67,7 +67,7 @@ const sizes=(width,height)=>drive('/window/rect',{width,height});
 try{
   session='/session/'+(await drive('/session',{capabilities:{alwaysMatch:{browserName:'firefox','moz:firefoxOptions':{args:['-headless'],prefs:{'intl.accept_languages':'en-US'}}}}})).sessionId;
   await sizes(1540,1150);
-  await drive('/url',{url:origin+'/OpenWorkfolio/'});
+  await drive('/url',{url:origin+'/openworkfolio/'});
   await js(`window.inputFor=key=>document.querySelector('#form [data-src="'+key+'"] input, #form [data-src="'+key+'"] .rich-input');`);
   await ready();
   await js('document.getElementById("btn-export-menu").click()');
@@ -167,14 +167,31 @@ try{
   const pdfText=execFileSync('pdftotext',[pdf,'-'],{encoding:'utf8'}).replace(/\s/g,'');
   assert.match(pdfText,/陈思远/);
   assert.match(pdfText,/职业履历/);
-  assert.match(execFileSync('pdffonts',[pdf],{encoding:'utf8'}),/IBMPlexSansSC/);
-  console.log('Searchable PDF verified',pdf);
-  await js(`document.getElementById('tab-design').click();
-    const face=document.getElementById('font-select-zh');face.value='tc';face.dispatchEvent(new Event('change'));
-    document.getElementById('tab-content').click();`);
-  await ready();
-  const tc=await exportPDF();
-  assert.match(execFileSync('pdffonts',['-'],{input:Buffer.from(tc,'base64'),encoding:'utf8'}),/IBMPlexSansTC/);
+  const defaultFonts=execFileSync('pdffonts',[pdf],{encoding:'utf8'});
+  assert.match(defaultFonts,/NotoSansSC-Regular/);
+  assert.match(defaultFonts,/NotoSansSC-Bold/);
+  assert.ok(!requests.some(url=>/fonts\/(IBMPlex|LXGW|NotoSerif)/.test(url)));
+  console.log('Searchable Noto Sans SC PDF verified',pdf);
+  await js("document.getElementById('tab-design').click()");
+  assert.equal(await js("return document.getElementById('font-select-zh').value"),'zh-noto-sans');
+  for (const [id,name,weight] of [
+    ['zh-noto-serif','Noto Serif SC','Bold'],['zh-wenkai','LXGW WenKai','Medium'],
+    ['sc','IBM Plex Sans SC','Bold'],['tc','IBM Plex Sans TC','Bold']
+  ]) {
+    await js(`const face=document.getElementById('font-select-zh');
+      face.value=arguments[0];face.dispatchEvent(new Event('change'));`,id);
+    await wait(`document.querySelector('#preview tspan[lang=zh]')?.getAttribute('font-family')?.startsWith("${name}")`);
+    await ready();
+    assert.equal(await js(`return [...document.fonts].filter(f=>f.family.replaceAll('"','')===arguments[0] && f.status==='loaded').length`,name),2);
+    const input=Buffer.from(await exportPDF(),'base64');
+    const fonts=execFileSync('pdffonts',['-'],{input,encoding:'utf8'});
+    for(const suffix of ['Regular',weight]) assert.ok(fonts.includes(name.replaceAll(' ','')+'-'+suffix),fonts);
+    const text=execFileSync('pdftotext',['-','-'],{input,encoding:'utf8'}).replace(/\s/g,'');
+    assert.match(text,/陈思远/);
+    assert.match(text,/职业履历/);
+    console.log('Preview and searchable PDF verified',name);
+  }
+  await js("document.getElementById('tab-content').click()");
   await js(`window.edit=(id,value)=>{const field=inputFor(id);if (field.isContentEditable) field.textContent=value;else field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));};
     edit('basics.name','Private Draft');
     edit('basics.summary','Private Draft alex@example.com +86 138 0000 0000 Designed a dashboard.');

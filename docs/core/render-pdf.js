@@ -1,5 +1,5 @@
 // Vector PDF with local TrueType subsetting and searchable text.
-import { cjkFontSpec, psName, presetGeneric } from './fonts.js';
+import { DEFAULT_CJK, cjkFontSpec, psName, presetGeneric } from './fonts.js';
 import { toRgb } from './color.js';
 import { runWidth } from './measure.js';
 import { loadCJK, loadEmbeddable } from './cjk-embed.js';
@@ -89,7 +89,7 @@ export async function buildPDF(doc) {
   }
   await Promise.all([...specsNeeded.values()].map((spec) => getPrimary(spec)));
   const needsFallback = doc.pages.some(page => page.some(p => {
-    if (p.type !== 'text' || p.spec.cjkFam !== 'tc') return false;
+    if (p.type !== 'text' || p.spec.cjkFam === DEFAULT_CJK) return false;
     const selected = primaries.get(keyOf(cjkFontSpec(p.spec)));
     return [...p.text].some(ch => !winAnsiCovers(ch.codePointAt(0)) && !selected?.covers(ch.codePointAt(0)));
   }));

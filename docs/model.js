@@ -1,3 +1,5 @@
+import {CHINESE_FONT_PRESETS, DEFAULT_CJK} from './core/fonts.js';
+
 let uidCounter = 0;
 export function uid() {
   uidCounter += 1;
@@ -82,7 +84,7 @@ export const SECTION_SCHEMAS = {
 };
 
 export const profile = ['name','title','email','phone','location','website','github','linkedin','scholar','summary'];
-export const defaults = {template:'classic', accent:'#0b7164', font:'sans', cjkFont:'sc', pageSize:'A4'};
+export const defaults = {template:'classic', accent:'#0b7164', font:'sans', cjkFont:DEFAULT_CJK, pageSize:'A4'};
 export const colors = ['#0b7164','#1b385f','#395dc3','#654798','#a12e45','#a04d1f','#26292f'];
 
 export function empty() {
@@ -97,9 +99,10 @@ export function fromJSON(source) {
       !Array.isArray(raw.sections) || raw.sections.length > 35) throw Error('Invalid résumé');
   const cv = empty();
   const meta = raw.meta || {};
-  const allowed = {font:['sans','serif','mono'],cjkFont:['sc','tc'],pageSize:['A4','Letter'],
+  const allowed = {font:['sans','serif','mono'],cjkFont:CHINESE_FONT_PRESETS.map(p=>p.id),pageSize:['A4','Letter'],
     template:['classic','mono','minimal','modern','crimson']};
   for (const [key, list] of Object.entries(allowed)) if (list.includes(meta[key])) cv.meta[key] = meta[key];
+  if (meta.cjkFont === 'zh-ibm-plex-sc') cv.meta.cjkFont = 'sc';
   if (meta.cjkFont === 'zh-ibm-plex-tc') cv.meta.cjkFont = 'tc';
   for (const key of ['accent','sidebarBg','crimsonColor']) {
     if (typeof meta[key]==='string' && /^#[0-9a-f]{6}$/i.test(meta[key])) cv.meta[key]=meta[key];

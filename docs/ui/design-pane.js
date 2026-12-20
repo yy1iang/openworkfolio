@@ -1,5 +1,6 @@
 // Design tab in the left workspace pane: visual template cards, theme/sidebar
 // color swatches, English & Chinese typography selectors, and page size toggle.
+import { CHINESE_FONT_PRESETS, DEFAULT_CJK, chinesePreset } from '../core/fonts.js';
 import { el } from './dom.js';
 
 export const ACCENT_SWATCHES = [
@@ -62,7 +63,7 @@ function swatchSection(label, swatches, value, onPick, t) {
 
 export function renderDesignPane(container, ctx) {
   const {
-    state, t, TEMPLATES, CHINESE_FONT_PRESETS,
+    state, t, TEMPLATES,
     renderTemplateThumb, onTemplateChange, onStyleEdit, onFontPick,
   } = ctx;
 
@@ -135,11 +136,11 @@ export function renderDesignPane(container, ctx) {
   });
 
   const zhSelect = el('select', { id: 'font-select-zh', class: 'design-select' }, [
-    el('optgroup', { label: t('font.chineseRecommended') }, CHINESE_FONT_PRESETS.filter((p) => p.recommended).map(
+    el('optgroup', { label: t('font.chineseRecommended') }, CHINESE_FONT_PRESETS.map(
       (p) => el('option', { value: p.id }, p.label),
     )),
   ]);
-  zhSelect.value = state.meta.cjkFont || 'sc';
+  zhSelect.value = state.meta.cjkFont || DEFAULT_CJK;
   zhSelect.addEventListener('change', () => {
     state.meta.cjkFont = zhSelect.value;
     onFontPick();
@@ -148,13 +149,7 @@ export function renderDesignPane(container, ctx) {
 
   const guideEl = el('p', { class: 'design-note font-guide', 'aria-live': 'polite' });
   const syncFontGuide = () => {
-    const keys = {
-      'sc': 'font.guidePlexSc',
-      'tc': 'font.guidePlexTc',
-      'zh-noto-sans': 'font.guideNotoSans',
-      'zh-yahei': 'font.guideYahei',
-    };
-    const key = keys[zhSelect.value];
+    const key = chinesePreset(zhSelect.value)?.guide;
     guideEl.textContent = key ? t(key) : '';
     guideEl.hidden = !key;
   };

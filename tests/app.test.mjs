@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {sample} from '../docs/sample.js';
 import {buildDOCXBytes} from '../docs/core/render-docx.js';
-import {fromJSON,redact} from '../docs/model.js';
+import {empty,fromJSON,redact} from '../docs/model.js';
 import {prepare} from '../scripts/configure.mjs';
 import {provision} from '../worker/setup.mjs';
 import worker from '../worker/index.mjs';
@@ -220,4 +220,21 @@ test('User headings survive JSON import and DOCX export with the existing title 
   assert.match(new TextDecoder().decode(buildDOCXBytes(copy)),/职业经历 &amp; CONSULTING/);
   cv.basics.contactTitle='X'.repeat(81);
   assert.throws(()=>fromJSON(JSON.stringify(cv)),/Invalid field/);
+});
+
+test('new CVs default to Noto Sans SC and backups preserve Chinese font selections',()=>{
+  assert.equal(empty().meta.cjkFont,'zh-noto-sans');
+  const cv=sample(true);
+  assert.equal(cv.meta.cjkFont,'zh-noto-sans');
+  for(const id of ['sc','tc','zh-noto-sans','zh-noto-serif','zh-wenkai']){
+    cv.meta.cjkFont=id;
+    cv.basics.fieldFonts={summary:{en:'',zh:id}};
+    const restored=fromJSON(JSON.stringify(cv));
+    assert.equal(restored.meta.cjkFont,id);
+    assert.deepEqual(restored.basics.fieldFonts,cv.basics.fieldFonts);
+  }
+  cv.meta.cjkFont='zh-ibm-plex-sc';
+  assert.equal(fromJSON(JSON.stringify(cv)).meta.cjkFont,'sc');
+  cv.meta.cjkFont='unknown';
+  assert.equal(fromJSON(JSON.stringify(cv)).meta.cjkFont,'zh-noto-sans');
 });

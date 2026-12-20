@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://yy1iang.github.io/OpenWorkfolio/"><strong>Try OpenWorkfolio in your browser</strong></a>
+  <a href="https://yy1iang.github.io/openworkfolio/"><strong>Try OpenWorkfolio in your browser</strong></a>
 </p>
 
 Edit the sample résumé or start with a blank one. No account is required. The preview starts in a private session, so save a copy before closing the tab.
@@ -16,14 +16,14 @@ Edit the sample résumé or start with a blank one. No account is required. The 
 Install [Git](https://git-scm.com/downloads) and [Node.js 22 or newer](https://nodejs.org/). Open a terminal and run
 
 ```sh
-git clone https://github.com/yy1iang/OpenWorkfolio.git
-cd OpenWorkfolio
+git clone https://github.com/yy1iang/openworkfolio.git
+cd openworkfolio
 npm start
 ```
 
 Open [http://127.0.0.1:8145](http://127.0.0.1:8145). The server listens only on your computer. No package installation or API key is needed for editing and exporting.
 
-Keep the terminal open while you work. Press **Ctrl+C** to stop the server. Next time, run `npm start` from the `OpenWorkfolio` folder.
+Keep the terminal open while you work. Press **Ctrl+C** to stop the server. Next time, run `npm start` from the `openworkfolio` folder.
 
 ## Use your own AI for Polish and Tailor
 

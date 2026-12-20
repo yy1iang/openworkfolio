@@ -1,4 +1,5 @@
-//
+import { chinesePreset, DEFAULT_CJK } from './fonts.js';
+
 // The subset is a valid sfnt containing only the glyphs actually used, suitable
 // for a PDF CIDFontType2 / Identity-H descendant font with CIDToGIDMap=Identity.
 // ---- low level readers ----------------------------------------------------
@@ -389,9 +390,10 @@ function assemble(tablesObj) {
 // Retain the unmodified font, never a per-document subset.
 const faces = new Map();
 export function loadEmbeddable(family, style) {
-  const script = family === 'tc' ? 'TC' : 'SC';
+  const preset = chinesePreset(family) || chinesePreset(DEFAULT_CJK);
   const bold = style.startsWith('bold');
-  const fontName = 'IBMPlexSans' + script + (bold ? '-Bold' : '-Regular');
+  const weight = bold ? (preset.emphasis || 'Bold') : 'Regular';
+  const fontName = preset.name.replaceAll(' ', '') + '-' + weight;
   if (!faces.has(fontName)) {
     const url = new URL('../fonts/' + fontName + '.ttf', import.meta.url);
     faces.set(fontName, fetch(url, {credentials: 'omit'}).then(async response => {
@@ -406,4 +408,4 @@ export function loadEmbeddable(family, style) {
   }
   return faces.get(fontName);
 }
-export const loadCJK = () => loadEmbeddable('sc', 'regular');
+export const loadCJK = () => loadEmbeddable(DEFAULT_CJK, 'regular');
