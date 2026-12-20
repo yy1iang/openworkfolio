@@ -22,7 +22,7 @@ function action(id,text,fn,style='',symbol) {
   return control;
 }
 
-export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,flash,confirm,freezeSample}) {
+export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,flash,confirm}) {
   const store = browserStore();
   const native = typeof window.showSaveFilePicker==='function' && typeof window.showOpenFilePicker==='function';
   let target = {mode:'private'};
@@ -56,7 +56,6 @@ export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,f
   function attach(next={mode:'private'}) {
     clearTimeout(timer);
     target = next;
-    if (next.mode!=='private') freezeSample();
     if (next.mode!=='browser') store.disconnect();
     sync();
   }
@@ -130,12 +129,12 @@ export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,f
     return target===dest;
   }
 
-  async function replace(doc,example=false,next={mode:'private'}) {
+  async function replace(doc,next={mode:'private'}) {
     const dest = target;
     if (!await confirm(t('Replace the open CV? Save any private changes first.','替换当前简历？请先保存私密会话中的修改。'),t('Replace','替换'))) return;
     if (target!==dest || !await leave()) return;
     attach(next);
-    reset(doc,example);
+    reset(doc);
   }
 
   function show(title,...nodes) {
@@ -200,7 +199,7 @@ export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,f
       row(button(t('Private copy','私密副本'),()=>{close();replace(doc);}),
         action('allow-file',t('Allow autosave','允许自动保存'),task(async current=>{
           if (await handle.requestPermission({mode:'readwrite'})!=='granted') throw Error('permission');
-          if (current()) {close();await replace(doc,false,{mode:'file',handle,previous:data});}
+          if (current()) {close();await replace(doc,{mode:'file',handle,previous:data});}
         }),'primary')));
   });
 
@@ -210,7 +209,7 @@ export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,f
     if (!file) return;
     try {
       const {doc}=await readCV(file);
-      if (dest===target) await replace(doc,false,{mode:'file'});
+      if (dest===target) await replace(doc,{mode:'file'});
     } catch { flash(t('Choose a valid OpenWorkfolio JSON file under 2 MB.','请选择 2 MB 以内的有效 OpenWorkfolio JSON 文件。')); }
   };
 
@@ -279,7 +278,7 @@ export function setupStorage({getCV,reset,thumbnail,slug,downloadJSON,clearTab,f
         } catch { /* An unavailable thumbnail must not block access to the CV. */ }
       }
       open.append(preview,el('strong','',title),el('small','',new Date(entry.updated).toLocaleString()));
-      open.onclick=()=>{close(); replace(doc,false,{mode:'browser',entry});};
+      open.onclick=()=>{close(); replace(doc,{mode:'browser',entry});};
       const duplicate=button(t('Duplicate','复制'),task(async current=>{
         await store.create(serializeCV(doc));
         if (current()) await renderGallery(current);

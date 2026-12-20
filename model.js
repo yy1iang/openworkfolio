@@ -119,6 +119,7 @@ export function fromJSON(source) {
     if (typeof v !== 'string' || v.length > max || (total += v.length) > 100000) throw Error('Invalid field');
     return v;
   }
+  if (raw.basics.contactTitle != null) cv.basics.contactTitle = str(raw.basics.contactTitle,80);
   if (meta.label) cv.meta.label = str(meta.label,80);
   for (const k of profile) cv.basics[k] = str(raw.basics[k],k === 'summary' ? 12000 : 240);
   const photo = raw.basics.photo;
