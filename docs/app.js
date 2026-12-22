@@ -1,4 +1,5 @@
 import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js';
+import {setupTerms} from './terms.js';
 import {setupStorage} from './storage-ui.js';
 import {serializeCV,readCV} from './storage.js';
 import {sample} from './sample.js';
@@ -23,7 +24,7 @@ import { createPreviewCanvas } from './ui/preview-canvas.js';
 
 const sampleData = () => sample(getLocale() === 'zh');
 const newSection = type => ({type, id:uid(), title:SECTION_SCHEMAS[type].label, items:[SECTION_SCHEMAS[type].blank()]});
-let state = sampleData();
+let state;
 let generation = 0;
 let editorTab = 'content';
 let previewCanvas, storage;
@@ -72,6 +73,7 @@ function applyShellLocale() {
   button.title = t('toolbar.switchLanguage');
   button.setAttribute('aria-label', t('toolbar.switchLanguage'));
   $('open-pro').textContent = label('Sign in to Pro ↗', '登录专业版 Pro ↗');
+  $('open-terms').textContent = label('Terms & Conditions', '使用条款');
   $('privacy').textContent = label('Privacy', '隐私说明');
   previewCanvas?.refreshLabels();
   storage?.sync();
@@ -935,6 +937,7 @@ function jumpToSrc(src) {
 }
 
 function init() {
+  state = sampleData();
   initTheme($('btn-theme'), t);
   history.reset(state);
   previewCanvas = createPreviewCanvas({
@@ -1027,7 +1030,7 @@ function init() {
     node('p','',label('Browser CVs are unencrypted and shared with pages on this same origin. Use Storage & CVs to delete them. Delete downloaded files separately on your device.','浏览器简历未加密，同源页面可以访问。请在“存储与简历”中删除它们。下载的文件需在设备上另行删除。')),
     node('p','',aiPrivacy()));
   document.addEventListener('keydown',e=>{
-    if ((!e.ctrlKey && !e.metaKey) || $('modal').open || document.querySelector('.dialog-backdrop:not([hidden])') || activeTailor) return;
+    if ((!e.ctrlKey && !e.metaKey) || $('terms').open || $('modal').open || document.querySelector('.dialog-backdrop:not([hidden])') || activeTailor) return;
     if(e.key.toLowerCase()==='s'){ e.preventDefault(); storage.save(); }
     if(e.key.toLowerCase()==='z' && !e.target.closest('input, textarea, select, [contenteditable]')) {
       e.preventDefault();
@@ -1160,4 +1163,4 @@ function openTailor(){
     }
   });
 }
-init();
+setupTerms(init);

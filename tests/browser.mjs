@@ -64,6 +64,15 @@ const shot=async name=>{
   await writeFile(process.env.SHOTS+'/'+name+'.png',Buffer.from(await drive('/screenshot'),'base64'));
 };
 const ready=()=>wait('document.querySelector("#preview svg") && document.fonts.status==="loaded"');
+const termsReady=async()=>{
+  await wait('document.querySelector("#terms")?.open');
+  assert.ok(await js('return document.querySelector(".layout").getClientRects().length===0 && !document.querySelector("#preview svg,#form input")'));
+};
+const acceptTerms=async()=>{
+  await termsReady();
+  await js('document.getElementById("terms-accept").click()');
+  await ready();
+};
 const checkVersion=async()=>{
   const label=await js(`const badge=document.querySelector('#files .wordmark + .edition + #app-version');
     const rect=badge.getBoundingClientRect();
@@ -80,6 +89,30 @@ try{
   session='/session/'+(await drive('/session',{capabilities:{alwaysMatch:{browserName:'firefox','moz:firefoxOptions':{args:['-headless'],prefs:{'intl.accept_languages':'en-US'}}}}})).sessionId;
   await sizes(1540,1150);
   await drive('/url',{url:origin+'/openworkfolio/'});
+  await termsReady();
+  assert.match(await js('return document.querySelector("#terms-content").textContent'), /Test provider/);
+  assert.equal(await js('return document.activeElement.id'),'terms-title');
+  await shot('Terms');
+  await js('document.getElementById("terms-language").click()');
+  assert.equal(await js('return document.documentElement.lang'), 'zh-CN');
+  assert.equal(await js('return document.querySelector("#terms-title").textContent'),'使用条款');
+  await shot('TermsChinese');
+  await js('document.getElementById("terms-decline").click()');
+  assert.ok(await js('return !document.getElementById("terms").open && document.activeElement.id==="terms-return" && !document.querySelector(".layout").clientWidth'));
+  await js('document.getElementById("terms-return").click();document.getElementById("terms-language").click()');
+  await termsReady();
+  await drive('/actions',{actions:[{type:'key',id:'keyboard',actions:[{type:'keyDown',value:'\uE00C'},{type:'keyUp',value:'\uE00C'}]}]});
+  await wait('document.activeElement.id==="terms-return"');
+  assert.equal(await js('return localStorage.length+sessionStorage.length+document.cookie.length'),0);
+  assert.deepEqual(await drive('/execute/async',{script:'const done=arguments[0]; indexedDB.databases().then(done)',args:[]}),[]);
+  assert.equal(payloads.length,0);
+  await js('document.getElementById("terms-return").click()');
+  await acceptTerms();
+  await js('document.getElementById("btn-account-menu").click();document.getElementById("open-terms").click()');
+  assert.ok(await js('return document.getElementById("terms").open && document.getElementById("terms-decline").hidden'));
+  await js('document.getElementById("terms-accept").click()');
+  assert.ok(await js('return !document.querySelector("#terms").open && document.activeElement.id==="btn-account-menu"'));
+  console.log('Terms passed: first visit, bilingual copy, decline, Escape, no storage, acceptance and review');
   await js(`window.inputFor=key=>document.querySelector('#form [data-src="'+key+'"] input, #form [data-src="'+key+'"] .rich-input');`);
   await ready();
   await js('document.getElementById("btn-export-menu").click()');
@@ -301,6 +334,7 @@ try{
   assert.match(await js('return document.querySelector(".outline-pill[draggable]").textContent'),/项目经历/i);
   connected=false;
   await drive('/refresh',{});
+  await acceptTerms();
   await js(`window.inputFor=key=>document.querySelector('#form [data-src="'+key+'"] input, #form [data-src="'+key+'"] .rich-input');`);
   await ready();
   assert.equal(await js('return inputFor("basics.name").value'),'Alex Chen');
@@ -372,6 +406,7 @@ try{
   await click('#btn-redo');
   await savedCV();
   await drive('/refresh',{});
+  await acceptTerms();
   await ready();
   assert.equal(await mode(),'private');
   assert.equal(await nameValue(),'Alex Chen');
@@ -456,6 +491,7 @@ try{
   assert.equal(await nameValue(),'Manual file');
   assert.ok(!requests.some(url=>url.includes('Manual')||url.includes('Another')||url.includes('/api/')));
   await drive('/refresh',{});
+  await acceptTerms();
   await ready();
   assert.equal(await mode(),'private');
   assert.equal(await nameValue(),'Alex Chen');
@@ -482,7 +518,7 @@ try{
   await setName('Leave me');
   await drive('/url',{url:origin+'/leave'});
   await drive('/back',{});
-  await ready();
+  await acceptTerms();
   assert.notEqual(await js(`return document.querySelector('#form [data-src="basics.name"] input').value`),'Leave me');
   console.log('Firefox smoke tests passed, including refresh, navigation, mobile, AI consent and redaction');
 }finally{
