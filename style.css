@@ -16,8 +16,10 @@
 [hidden] {display:none!important}
 .file-menu .export-menu-list{left:0;right:auto;transform-origin:top left}
 .file-menu .back-btn{padding:0 6px 0 0;gap:0;border-color:transparent}
-.wordmark{display:block;width:clamp(116px,34vw,175px);height:auto}
-#app-version{margin:0 6px 0 3px;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.wordmark{display:block;width:clamp(98px,31vw,175px);height:auto}
+.edition{margin-left:3px;padding:2px 6px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:700}
+#open-pro{text-decoration:none;color:var(--primary)}
+#app-version{margin:0 6px;color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
 [data-theme="dark"] .wordmark tspan{fill:#80aaff}
 [data-theme="dark"] .wordmark tspan:nth-child(2){fill:#f1f5f9}
 .export-menu:not(.open) .export-menu-list,.account-menu:not(.open) .account-popover{visibility:hidden}
@@ -88,7 +90,8 @@
  .actions .btn-icon,#account-name,#btn-account-menu .caret{display:none}
  #btn-account-menu::before{content:"⚙";font-size:15px}
  .actions .group{gap:3px}
- .doc-title-name{max-width:24vw}
+ .doc-title-name{display:none}
+ .edition{margin-left:0;padding:2px 4px}
  .topbar .actions .utility-actions{margin-left:0}
  .canvas-sep{display:none}
 }

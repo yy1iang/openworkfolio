@@ -1,5 +1,5 @@
-import {button,close,dialog,el,row,space,t} from './ui.js';
-import {SECTION_SCHEMAS} from './model.js';
+import {button,close,dialog,el,row,space,t} from './ui.js?v=2.2.6';
+import {SECTION_SCHEMAS} from './model.js?v=2.2.6';
 
 const projects = [];
 export function clearProjects(){ projects.length=0; }

@@ -4,10 +4,10 @@
 // LibreOffice Writer — preserving layout hierarchy, right-aligned dates via
 // native tab stops, rich markdown formatting, clickable hyperlinks, and the
 // embedded profile photo.
-import { parseBlocks, parseInline } from './markdown.js';
-import { parseJpegDataURL } from './jpeg.js';
-import { DEFAULT_CJK, getResolvedEmbedFamily } from './fonts.js';
-import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText, safeLinkUrl } from './url.js';
+import { parseBlocks, parseInline } from './markdown.js?v=2.2.6';
+import { parseJpegDataURL } from './jpeg.js?v=2.2.6';
+import { DEFAULT_CJK, getResolvedEmbedFamily } from './fonts.js?v=2.2.6';
+import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText, safeLinkUrl } from './url.js?v=2.2.6';
 
 // ---- minimal pure-JS ZIP writer (STORED, UTF-8 filenames) -----------------
 const CRC_TABLE = (() => {

@@ -1,8 +1,8 @@
 // SVG renderer. The on-screen preview and the .svg export both come from here,
 // so what you see is exactly what you export.
-import { cjkFontSpec, svgFontAttrs } from './fonts.js';
-import { flatten } from './layout.js';
-import { safeLinkUrl } from './url.js';
+import { cjkFontSpec, svgFontAttrs } from './fonts.js?v=2.2.6';
+import { flatten } from './layout.js?v=2.2.6';
+import { safeLinkUrl } from './url.js?v=2.2.6';
 
 function esc(s) {
   return String(s)

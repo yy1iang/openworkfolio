@@ -1,7 +1,7 @@
 // Design tab in the left workspace pane: visual template cards, theme/sidebar
 // color swatches, English & Chinese typography selectors, and page size toggle.
-import { CHINESE_FONT_PRESETS, DEFAULT_CJK, chinesePreset } from '../core/fonts.js';
-import { el } from './dom.js';
+import { CHINESE_FONT_PRESETS, DEFAULT_CJK, chinesePreset } from '../core/fonts.js?v=2.2.6';
+import { el } from './dom.js?v=2.2.6';
 
 export const ACCENT_SWATCHES = [
   '#0066cc', '#2563eb', '#5856d6', '#af52de', '#ff2d55', '#ff3b30',

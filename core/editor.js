@@ -4,8 +4,8 @@
 // pipeline (markdown.js → layout.js → renderers) stays the single source of
 // truth. Formatting uses document.execCommand, which every current browser
 // still supports for contenteditable and gives us native undo/redo for free.
-import { safeLinkUrl } from './url.js';
-import { parseInline, parseBlocks } from './markdown.js';
+import { safeLinkUrl } from './url.js?v=2.2.6';
+import { parseInline, parseBlocks } from './markdown.js?v=2.2.6';
 
 // ---- markdown → HTML (populate the editor) --------------------------------
 
@@ -236,7 +236,12 @@ export function createRichEditor({ value = '', placeholder = '', labels = {}, on
   const onLinkOutside = (e) => {
     if (!linkPopover.contains(e.target) && !linkButton?.contains(e.target)) closeLinkPopover();
   };
-  const onLinkScroll = () => closeLinkPopover();
+  const onLinkScroll = (e) => {
+    // Long URLs scroll the input horizontally as the caret moves. That does
+    // not move the selected text or invalidate the popup's page position.
+    if (e.type === 'scroll' && linkPopover.contains(e.target)) return;
+    closeLinkPopover();
+  };
 
   const openLinkPopover = (btn) => {
     const selection = window.getSelection();
