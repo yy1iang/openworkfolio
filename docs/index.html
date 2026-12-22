@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>OpenWorkfolio · Résumé editor</title>
+  <title>OpenWorkfolio Lite · Résumé editor</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="export-menu file-menu">
-          <button type="button" class="btn back-btn" id="files" aria-label="OpenWorkfolio" aria-describedby="app-version" aria-haspopup="true" aria-expanded="false">
+          <button type="button" class="btn back-btn" id="files" aria-label="OpenWorkfolio Lite" aria-describedby="app-version" aria-haspopup="true" aria-expanded="false">
             <svg class="wordmark" viewBox="70 10 500 90" width="175" height="32" aria-hidden="true" focusable="false">
               <text x="320" y="78" text-anchor="middle"
                   font-family="Inter, 'SF Pro Display', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
@@ -21,7 +21,8 @@
               <tspan font-weight="300" fill="#2F6BFF">Open</tspan><tspan font-weight="800" fill="#0F172A">Workfol</tspan><tspan font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-weight="700" fill="#2F6BFF" letter-spacing="0" dx="2">io</tspan>
             </text>
             </svg>
-            <span id="app-version">v2.2.5</span>
+            <span class="edition">Lite</span>
+            <span id="app-version">v2.2.6</span>
             <span class="caret" aria-hidden="true">▾</span>
           </button>
           <div class="export-menu-list" role="menu" aria-labelledby="files">
@@ -106,6 +107,7 @@
               </div>
               <div class="account-divider"></div>
               <button class="menu-item" id="privacy">Privacy</button>
+              <a class="menu-item" id="open-pro" role="menuitem" href="https://cv.momododo.com/" target="_blank" rel="noopener noreferrer">Sign in to Pro ↗</a>
             </div>
           </div>
         </div>

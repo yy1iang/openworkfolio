@@ -186,13 +186,23 @@ export async function buildPDF(doc) {
 
   const widthCache = new Map();
   const cachedRunWidth = (text, spec, size) => {
-    const k = `${text}\0${keyOf(spec)}\0${size}`;
+    const k = `${text}\0${keyOf(spec)}\0${spec.cjkFam || ''}\0${size}`;
     if (!widthCache.has(k)) widthCache.set(k, runWidth(text, spec, size));
     return widthCache.get(k);
   };
 
+  const embeddedRunWidth = (text, emb, size) => {
+    let width = 0;
+    for (const ch of text) {
+      const gid = emb.sub.gidOf.get(ch.codePointAt(0)) || 0;
+      width += emb.sub.widths[gid];
+    }
+    return width * size / 1000;
+  };
+  const paintedWidths = new Map();
+
   // Active text links become standard URI annotations. Their rectangles use
-  // the same measured width as the painted run, so CJK and custom fonts remain
+  // the painted PDF widths collected below, so CJK and custom fonts remain
   // clickable across exactly the visible title/text.
   const pageLinks = doc.pages.map((prims) => prims.flatMap((p) => {
     if (p.type !== 'text') return [];
@@ -274,11 +284,18 @@ export async function buildPDF(doc) {
             const synthBold = !!r.mspec.bold && !served.includes('bold');
             const synthItalic = !!r.mspec.italic && !served.includes('italic');
             s += showEmbed(emb, p.size, p.color, x, yb, r.text, synthBold, synthItalic);
+            // Tj advances by the embedded /W glyph widths, without the
+            // browser's shaping or fallback-font metrics. Use those same
+            // widths at font switches so the next run cannot start inside
+            // the preceding Chinese/Latin glyphs.
+            x += embeddedRunWidth(r.text, emb, p.size);
           } else {
-            s += showLatin(r.t === 'base14' ? r.mspec : latinFallback(r.mspec), p.size, p.color, x, yb, r.text);
+            const spec = r.t === 'base14' ? r.mspec : latinFallback(r.mspec);
+            s += showLatin(spec, p.size, p.color, x, yb, r.text);
+            x += cachedRunWidth(r.text, spec, p.size);
           }
-          x += cachedRunWidth(r.text, r.mspec, p.size);
         }
+        paintedWidths.set(p, x - p.x);
       }
     }
     return s;
@@ -340,7 +357,7 @@ export async function buildPDF(doc) {
   for (const links of pageLinks) {
     for (const { p, url, objNum } of links) {
       const yb = pageH - p.y;
-      const x2 = p.x + cachedRunWidth(p.text, p.spec, p.size);
+      const x2 = p.x + paintedWidths.get(p);
       const rect = [p.x, yb - p.size * 0.25, x2, yb + p.size].map(fmt).join(' ');
       body[objNum] = {
         body: `<< /Type /Annot /Subtype /Link /Rect [${rect}] /Border [0 0 0] /A << /S /URI /URI (${pdfString(url)}) >> >>`,

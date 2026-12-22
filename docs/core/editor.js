@@ -236,7 +236,12 @@ export function createRichEditor({ value = '', placeholder = '', labels = {}, on
   const onLinkOutside = (e) => {
     if (!linkPopover.contains(e.target) && !linkButton?.contains(e.target)) closeLinkPopover();
   };
-  const onLinkScroll = () => closeLinkPopover();
+  const onLinkScroll = (e) => {
+    // Long URLs scroll the input horizontally as the caret moves. That does
+    // not move the selected text or invalidate the popup's page position.
+    if (e.type === 'scroll' && linkPopover.contains(e.target)) return;
+    closeLinkPopover();
+  };
 
   const openLinkPopover = (btn) => {
     const selection = window.getSelection();

@@ -71,6 +71,7 @@ function applyShellLocale() {
   button.textContent = locale === 'zh' ? 'EN' : '中文';
   button.title = t('toolbar.switchLanguage');
   button.setAttribute('aria-label', t('toolbar.switchLanguage'));
+  $('open-pro').textContent = label('Sign in to Pro ↗', '登录专业版 Pro ↗');
   $('privacy').textContent = label('Privacy', '隐私说明');
   previewCanvas?.refreshLabels();
   storage?.sync();

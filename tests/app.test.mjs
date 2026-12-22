@@ -67,6 +67,14 @@ test('JSON round trip, unsafe properties, field limits and contact masking',()=>
   cv.basics.summary='x'.repeat(12001);
   assert.throws(()=>fromJSON(JSON.stringify(cv)));
 });
+test('Pro JSON backups preserve IBM Plex choices on the CV and individual fields',()=>{
+  const cv = empty();
+  cv.meta.cjkFont='zh-ibm-plex-sc';
+  cv.basics.fieldFonts={summary:{zh:'zh-ibm-plex-tc'}};
+  const imported=fromJSON(JSON.stringify(cv));
+  assert.equal(imported.meta.cjkFont,'sc');
+  assert.equal(imported.basics.fieldFonts.summary.zh,'tc');
+});
 test('Pages artifact contains only the static application and optional Worker URL',async()=>{
   const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
   const root=await mkdtemp(join(tmpdir(),'owf-test-'));
@@ -76,7 +84,12 @@ test('Pages artifact contains only the static application and optional Worker UR
     await prepare(dir,url);
     const html=await readFile(join(dir,'index.html'),'utf8');
     assert.equal(html.includes('https://openworkfolio-ai.example.workers.dev'),!!url);
+    assert.match(html,/class="edition">Lite<\/span>/);
     assert.ok(html.includes(`id="app-version">v${version}</span>`));
+    if (url) {
+      assert.ok(html.includes('./app.js?v='+version));
+      assert.ok((await readFile(join(dir,'ai.js'),'utf8')).includes('./config.js?v='+version));
+    }
     const files=await readdir(dir,{recursive:true});
     assert.ok(files.includes('fonts/LICENSE.txt'));
     for(const file of files) {

@@ -102,8 +102,8 @@ export function fromJSON(source) {
   const allowed = {font:['sans','serif','mono'],cjkFont:CHINESE_FONT_PRESETS.map(p=>p.id),pageSize:['A4','Letter'],
     template:['classic','mono','minimal','modern','crimson']};
   for (const [key, list] of Object.entries(allowed)) if (list.includes(meta[key])) cv.meta[key] = meta[key];
-  if (meta.cjkFont === 'zh-ibm-plex-sc') cv.meta.cjkFont = 'sc';
-  if (meta.cjkFont === 'zh-ibm-plex-tc') cv.meta.cjkFont = 'tc';
+  const liteFont = id => id === 'zh-ibm-plex-sc' ? 'sc' : id === 'zh-ibm-plex-tc' ? 'tc' : id;
+  if (allowed.cjkFont.includes(liteFont(meta.cjkFont))) cv.meta.cjkFont = liteFont(meta.cjkFont);
   for (const key of ['accent','sidebarBg','crimsonColor']) {
     if (typeof meta[key]==='string' && /^#[0-9a-f]{6}$/i.test(meta[key])) cv.meta[key]=meta[key];
   }
@@ -111,7 +111,7 @@ export function fromJSON(source) {
   function copyFont(source, target, key) {
     const face = source.fieldFonts?.[key];
     const en = allowed.font.includes(face?.en) ? face.en : '';
-    const zh = allowed.cjkFont.includes(face?.zh) ? face.zh : '';
+    const zh = allowed.cjkFont.includes(liteFont(face?.zh)) ? liteFont(face.zh) : '';
     if (en || zh) (target.fieldFonts ??= {})[key] = {en,zh};
   }
   copyFont(raw.basics, cv.basics, 'summary');

@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://yy1iang.github.io/openworkfolio/"><strong>Try OpenWorkfolio in your browser</strong></a>
+  <a href="https://yy1iang.github.io/openworkfolio/"><strong>Try OpenWorkfolio Lite in your browser</strong></a>
 </p>
 
 Edit the sample résumé or start with a blank one. No account is required. The preview starts in a private session, so save a copy before closing the tab.

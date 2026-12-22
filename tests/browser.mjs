@@ -65,7 +65,7 @@ const shot=async name=>{
 };
 const ready=()=>wait('document.querySelector("#preview svg") && document.fonts.status==="loaded"');
 const checkVersion=async()=>{
-  const label=await js(`const badge=document.querySelector('#files .wordmark + #app-version');
+  const label=await js(`const badge=document.querySelector('#files .wordmark + .edition + #app-version');
     const rect=badge.getBoundingClientRect();
     const storage=document.getElementById('save-indicator').getBoundingClientRect();
     const actions=document.querySelector('.actions').getBoundingClientRect();
