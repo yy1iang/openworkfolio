@@ -7,9 +7,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://openworkfolio-ai.yy1iang.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>OpenWorkfolio Lite · Résumé editor</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=2.2.6">
+  <link rel="stylesheet" href="./style.css?v=2.2.7">
 </head>
-  <body>
+  <body class="terms-pending">
     <header class="topbar">
       <div class="topbar-left">
         <div class="export-menu file-menu">
@@ -22,7 +22,7 @@
             </text>
             </svg>
             <span class="edition">Lite</span>
-            <span id="app-version">v2.2.6</span>
+            <span id="app-version">v2.2.7</span>
             <span class="caret" aria-hidden="true">▾</span>
           </button>
           <div class="export-menu-list" role="menu" aria-labelledby="files">
@@ -106,6 +106,7 @@
                 <button id="btn-language" class="btn ghost compact-btn language-switch" type="button" title="Switch interface to Chinese">中文</button>
               </div>
               <div class="account-divider"></div>
+              <button class="menu-item" id="open-terms" type="button" role="menuitem" aria-haspopup="dialog">Terms &amp; Conditions</button>
               <button class="menu-item" id="privacy">Privacy</button>
               <a class="menu-item" id="open-pro" role="menuitem" href="https://cv.momododo.com/" target="_blank" rel="noopener noreferrer">Sign in to Pro ↗</a>
             </div>
@@ -173,7 +174,26 @@
     </div>
 
     <dialog id="modal"><div id="dialogBody"></div></dialog>
+    <dialog id="terms" aria-labelledby="terms-title">
+      <div class="terms-header">
+        <div class="terms-row">
+          <div id="terms-brand" role="img" aria-label="OpenWorkfolio Lite"></div>
+          <button id="terms-language" type="button" class="btn compact-btn"></button>
+        </div>
+        <h1 id="terms-title" tabindex="-1" autofocus></h1>
+      </div>
+      <div id="terms-content" tabindex="0"></div>
+      <div class="terms-row terms-actions">
+        <button id="terms-decline" type="button" class="btn"></button>
+        <button id="terms-accept" type="button" class="btn primary"></button>
+      </div>
+    </dialog>
+    <div id="terms-exit" hidden>
+      <h1 id="terms-exit-title"></h1>
+      <p id="terms-exit-copy"></p>
+      <button id="terms-return" class="btn" type="button"></button>
+    </div>
     <noscript>Enable JavaScript to edit your résumé in this tab.</noscript>
-    <script type="module" src="./app.js?v=2.2.6"></script>
+    <script type="module" src="./app.js?v=2.2.7"></script>
   </body>
 </html>

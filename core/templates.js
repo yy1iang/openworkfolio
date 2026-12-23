@@ -1,10 +1,10 @@
 // Templates turn the CV data model into laid-out vector primitives via a Doc.
 // Shared low-level drawers keep the templates short and visually consistent.
-import { Doc } from './layout.js?v=2.2.6';
-import { DEFAULT_CJK, font } from './fonts.js?v=2.2.6';
-import { textWidth } from './measure.js?v=2.2.6';
-import { parseInline, parseBlocks } from './markdown.js?v=2.2.6';
-import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText } from './url.js?v=2.2.6';
+import { Doc } from './layout.js?v=2.2.7';
+import { DEFAULT_CJK, font } from './fonts.js?v=2.2.7';
+import { textWidth } from './measure.js?v=2.2.7';
+import { parseInline, parseBlocks } from './markdown.js?v=2.2.7';
+import { normalizeDoiUrl, normalizeProfileUrl, displayProfileText } from './url.js?v=2.2.7';
 
 // ---- small helpers --------------------------------------------------------
 

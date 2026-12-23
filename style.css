@@ -162,3 +162,57 @@ body {grid-template-columns:minmax(0,1fr)}
  .doc-identity{gap:2px}
  .storage-body{gap:9px}
 }
+
+/* The first paint and the declined state both keep the editor out of view. */
+body.terms-pending > :is(.topbar,.layout,.icp-footer,#toast) {display:none!important}
+body.terms-pending {
+  grid-template-rows:1fr;
+  background:radial-gradient(ellipse at 20% 0%,#e3ebff,transparent 63%),
+             radial-gradient(ellipse at 92% 100%,#deeee9,transparent 55%),#f6f6f5;
+}
+#terms, #terms-exit {
+  width:min(536px,calc(100vw - 32px));
+  max-width:none;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:20px;
+  box-shadow:0 22px 70px rgba(28,46,88,.12),0 3px 9px rgba(28,46,88,.04);
+}
+#terms {--pad:30px;padding:0;max-height:calc(100dvh - 36px);overflow:hidden}
+#terms[open] {display:flex;flex-direction:column}
+#terms::backdrop {background:rgba(22,23,28,.44)}
+.terms-pending #terms::backdrop {background:transparent}
+.terms-header {padding:24px var(--pad) 0}
+.terms-row, #terms-brand {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#terms-brand .wordmark {width:clamp(128px,33vw,164px);margin-left:-7px}
+#terms-brand .edition {margin:0}
+#terms-language {color:var(--ink-2);min-height:32px;padding-inline:11px}
+#terms-title, #terms-exit-title {font:650 25px/1.2 var(--font-display);letter-spacing:-.035em;margin:20px 0 0}
+#terms-title:focus {outline:none}
+#terms-content {overflow:auto;overscroll-behavior:contain;padding:22px var(--pad) 26px}
+#terms-content:focus-visible {outline-offset:-4px}
+.terms-section {display:flex;gap:14px;align-items:flex-start}
+.terms-section + .terms-section {margin-top:19px}
+.terms-section svg {
+  flex:none;width:34px;height:34px;padding:8px;
+  color:var(--primary);background:var(--primary-soft);border-radius:10px;
+}
+.terms-section h2 {font-size:14px;margin:0 0 4px;font-weight:650}
+.terms-section p, #terms-exit-copy {font-size:14px;line-height:1.55;color:var(--ink-2);margin:0}
+.terms-actions {border-top:1px solid var(--border);padding:18px var(--pad);justify-content:flex-end;gap:10px}
+.terms-actions .btn, #terms-return {min-height:40px;padding:9px 16px;font-size:14px}
+#terms-exit {margin:auto;text-align:center;padding:30px}
+#terms-exit-title {margin:0}
+#terms-exit-copy {margin:12px 0 22px}
+@media (max-width:520px), (max-height:600px) {
+  #terms {--pad:18px;border-radius:16px;max-height:calc(100dvh - 20px);width:calc(100vw - 20px)}
+  .terms-header {padding-top:14px}
+  #terms-title {font-size:22px;margin-top:12px}
+  .terms-section {gap:10px}
+  .terms-section + .terms-section {margin-top:14px}
+  #terms-content {padding-block:16px 20px}
+  .terms-section p {font-size:13px}
+  .terms-actions {padding-block:12px}
+  .terms-actions .btn {padding-inline:12px;font-size:13px}
+}
