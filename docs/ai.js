@@ -7,7 +7,7 @@ export function aiPrivacy() {
   if (!workerURL) return t('AI is off. Editing and exports work in this browser.',
     'AI 未启用。编辑和导出均在此浏览器中完成。');
   return t(`Only the selected text and optional job description go to ${providerName} when you press Send.`,
-    `点击发送后，仅选中的文字和可选的岗位描述会提交给 ${providerName}。`);
+    `点击“发送”后，系统仅向 ${providerName} 提交您选中的文字和职位描述（选填）。`);
 }
 
 export function assist(input,basics,drawer=null) {

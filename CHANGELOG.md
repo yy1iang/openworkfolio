@@ -3,6 +3,11 @@
 The public editor launched as v2.2.0. Related changes are grouped into patch
 releases in the v2.2 series. The commit IDs below refer to the source history.
 
+## [v2.2.9] — 2026-12-23
+
+- Extended the transition from the terms dialog into the editor from 320 ms to 700 ms. Reduced motion still opens the editor immediately.
+- Revised the Chinese terms, AI disclosure and decline screen for clarity.
+
 ## [v2.2.8] — 2026-12-23
 
 - Agreeing to the terms now fades the dialog into the Lite editor. The editor opens immediately when reduced motion is enabled.
