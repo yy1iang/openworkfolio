@@ -1,7 +1,7 @@
 import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js';
 import {setupTerms} from './terms.js';
 import {setupStorage} from './storage-ui.js';
-import {serializeCV,readCV} from './storage.js';
+import {serializeCV,readCV,openBrowserCV} from './storage.js';
 import {sample} from './sample.js';
 import {assist,aiPrivacy} from './ai.js';
 import {openProjects, clearProjects} from './projects.js';
@@ -936,8 +936,8 @@ function jumpToSrc(src) {
   setTimeout(() => target.classList.remove('src-flash'), 1800);
 }
 
-function init() {
-  state = sampleData();
+function init(session) {
+  state = session?.doc ?? sampleData();
   initTheme($('btn-theme'), t);
   history.reset(state);
   previewCanvas = createPreviewCanvas({
@@ -954,7 +954,7 @@ function init() {
   storage = setupStorage({
     getCV:()=>state, reset, slug, flash, clearTab, confirm:confirmDialog,
     downloadJSON:saveJSON, thumbnail:doc=>docToPages(currentDoc(doc))[0]
-  });
+  }, session);
   applyShellLocale();
   initMenus();
   initLayoutDivider();
@@ -1026,7 +1026,7 @@ function init() {
     }
   };
   $('privacy').onclick=()=>dialog(label('Privacy','隐私说明'),
-    node('p','',label('Each visit starts private. Browser autosave and file saving are optional. Projects outside the CV and undo history stay in this tab.','每次访问默认开启私密会话。可选择浏览器或本地文件保存。简历之外的项目及撤销历史仅保留在当前标签页。')),
+    node('p','',label('Lite does not store your CV in the cloud. Choose private mode, browser autosave or a local file. Projects outside the CV and undo history stay in this tab.','Lite 不会将您的简历保存在云端。您可以选择私密模式、浏览器自动保存或本地文件。简历之外的项目及撤销历史仅保留在当前标签页。')),
     node('p','',label('Browser CVs are unencrypted and shared with pages on this same origin. Use Storage & CVs to delete them. Delete downloaded files separately on your device.','浏览器简历未加密，同源页面可以访问。请在“存储与简历”中删除它们。下载的文件需在设备上另行删除。')),
     node('p','',aiPrivacy()));
   document.addEventListener('keydown',e=>{
@@ -1163,4 +1163,4 @@ function openTailor(){
     }
   });
 }
-setupTerms(init);
+setupTerms(init, () => openBrowserCV(sampleData));

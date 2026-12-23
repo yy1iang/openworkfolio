@@ -17,6 +17,20 @@ export async function readCV(file) {
   return {data, doc:fromJSON(data)};
 }
 
+// Only an explicit browser-mode choice may read an existing CV on startup.
+export async function openBrowserCV(makeSample) {
+  const store = browserStore();
+  try {
+    const [latest] = await store.list();
+    if (latest) return {store, entry:latest, doc:fromJSON(latest.data)};
+    const doc = makeSample();
+    return {store, entry:await store.create(serializeCV(doc)), doc};
+  } catch (error) {
+    store.disconnect();
+    throw error;
+  }
+}
+
 // Every change checks the last revision in the same transaction as its write.
 // A stale tab cannot overwrite another edit or re-create a deleted résumé.
 export function browserStore() {

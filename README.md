@@ -9,7 +9,7 @@
   <a href="https://yy1iang.github.io/openworkfolio/"><strong>Try OpenWorkfolio Lite in your browser</strong></a>
 </p>
 
-Edit the sample résumé or start with a blank one. No account is required. The preview starts in a private session, so save a copy before closing the tab.
+Edit the sample résumé or start with a blank one. No account is required. After accepting the terms, choose **Private mode** to work in memory or **Browser cache** to resume and autosave a CV in this browser. Lite does not store your CV in the cloud. If you use AI, only the text and optional job description you confirm are sent for processing.
 
 ## Run it on your computer
 

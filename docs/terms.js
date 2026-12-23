@@ -1,11 +1,14 @@
 import {getLocale, setLocale} from './i18n.js';
 import {$, el, icon, t} from './ui.js';
 import {aiPrivacy} from './ai.js';
+import {workerURL, providerName} from './config.js';
 
-// Acceptance belongs to this visit only. No saved flag or remote consent log.
-export function setupTerms(enter) {
+// Acceptance and the mode choice both belong to this visit only.
+export function setupTerms(enter, openBrowser) {
   const terms = $('terms');
+  const content = $('terms-content');
   const pending = () => document.body.classList.contains('terms-pending');
+  let choosing = false;
   const brand = $('terms-brand');
   brand.append(document.querySelector('#files .wordmark').cloneNode(true),
     document.querySelector('#files .edition').cloneNode(true));
@@ -18,35 +21,68 @@ export function setupTerms(enter) {
     return line;
   }
 
-  function show() {
+  function showTerms() {
+    content.replaceChildren(
+      section('lock', t('CV storage', '简历存储'),
+        t('OpenWorkfolio Lite does not store your CV on cloud servers.',
+          'OpenWorkfolio Lite 不会将您的简历保存在云端。')),
+      section('ai', workerURL.startsWith('https://') ? t('Cloud AI', '云端 AI') : t('AI features', 'AI 功能'),
+        workerURL ? t(`When you use AI features, the content you submit is uploaded to ${providerName} for processing.`,
+          `使用 AI 功能时，您提交的内容会上传至 ${providerName} 进行处理。`) : aiPrivacy())
+    );
+  }
+
+  function choice(mode, symbol, title, description) {
+    const button = el('button', 'storage-choice');
+    button.type = 'button';
+    button.id = 'start-' + mode;
+    const copy = el('span');
+    copy.append(el('strong', '', title), el('span', '', description));
+    button.append(icon(symbol), copy);
+    button.onclick = () => start(mode);
+    return button;
+  }
+
+  function showChoices() {
+    const status = el('p', 'choice-status');
+    status.setAttribute('role','status');
+    content.replaceChildren(
+      choice('private', 'lock', t('Private mode', '私密模式'),
+        t('Your CV stays in memory only. Refreshing or closing this tab clears it.',
+          '简历仅保留在内存中，刷新或关闭当前标签页后即清除。')),
+      choice('browser', 'browser', t('Browser cache', '浏览器缓存'),
+        t('Your CV is saved only in this browser. Choose this mode again to resume editing.',
+          '简历仅保存在此浏览器中。下次选择此模式时，会自动打开最近保存的简历。')),
+      status
+    );
+  }
+
+  function show(pick = false) {
+    choosing = pick;
     const first = pending();
     const zh = getLocale() === 'zh';
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
-    const title = t('Terms & Conditions', '使用条款');
+    const title = choosing ? t('Choose a storage mode', '选择简历保存方式') : t('Terms & Conditions', '使用条款');
     $('terms-title').textContent = title;
     if (first) document.title = title + ' · OpenWorkfolio Lite';
     $('terms-language').hidden = !first;
     $('terms-language').textContent = zh ? 'English' : '中文';
     $('terms-language').lang = zh ? 'en' : 'zh-CN';
-    $('terms-content').replaceChildren(
-      section('profile', t('Your content', '简历内容'),
-        t('Only use information you have permission to include. You’re responsible for the accuracy of your résumé.',
-          '请确保您有权使用所填信息，并对简历内容的准确性负责。')),
-      section('lock', t('Private by default', '隐私与保存'),
-        t('Unsaved edits disappear when you reload or leave. You can save to a file or opt into browser storage. Browser copies are unencrypted, so avoid shared devices.',
-          '默认使用私密会话。刷新或离开页面后，未保存的修改将丢失。您可以将简历保存为文件，或保存在浏览器中。浏览器中的副本未经加密，建议仅在个人设备上使用此功能。')),
-      section('ai', t('Optional AI tools', 'AI 辅助写作（可选）'), aiPrivacy() + t(
-        ' Remove sensitive details before sending. Check suggestions for errors before using them.',
-        '发送前请删除敏感信息。采纳 AI 建议前，请核实内容是否准确。'))
-    );
+    content.tabIndex = choosing ? -1 : 0;
+    if (choosing) showChoices();
+    else showTerms();
     $('terms-decline').hidden = !first;
+    $('terms-decline').textContent = choosing ? t('Back to terms', '返回使用条款') : t('Decline', '不同意');
+    $('terms-accept').hidden = choosing;
     $('terms-accept').textContent = first ? t('Agree and continue', '同意并继续') : t('Close', '关闭');
-    $('terms-decline').textContent = t('Decline', '不同意');
-    $('terms-content').scrollTop = 0;
+    content.scrollTop = 0;
     if (!terms.open) terms.showModal();
+    else $('terms-title').focus();
   }
 
   function dismiss() {
+    if (terms.inert) return;
+    if (choosing) return show();
     terms.close();
     if (pending()) {
       $('terms-exit-title').textContent = t('The editor is closed', '您尚未同意使用条款');
@@ -59,36 +95,53 @@ export function setupTerms(enter) {
     }
   }
 
-  $('terms-language').onclick = () => {
-    setLocale(getLocale() === 'zh' ? 'en' : 'zh');
-    show();
-  };
-  $('terms-decline').onclick = dismiss;
-  terms.oncancel = event => {
-    event.preventDefault();
-    if (!terms.inert) dismiss();
-  };
-  $('terms-return').onclick = () => {
-    $('terms-exit').hidden = true;
-    show();
-  };
-  $('terms-accept').onclick = async () => {
-    if (terms.inert) return;
-    if (!pending()) return dismiss();
-
-    // Render behind the modal so its backdrop can fade straight into the editor.
+  async function start(mode) {
+    if (!choosing || terms.inert) return;
     terms.inert = true;
+    let session;
+    if (mode === 'browser') {
+      const status = content.querySelector('.choice-status');
+      status.textContent = t('Opening browser storage…', '正在打开浏览器存储…');
+      try {
+        session = await openBrowser();
+      } catch {
+        terms.inert = false;
+        status.textContent = t('Could not open browser storage. Try again or choose private mode.',
+          '无法打开浏览器存储。请重试或选择私密模式。');
+        $('start-browser').focus();
+        return;
+      }
+      status.textContent = '';
+    }
+    // Render behind the modal so its backdrop can fade straight into the editor.
+    choosing = false;
     terms.classList.add('entering');
     document.body.classList.remove('terms-pending');
-    enter();
+    enter(session);
     const animations = terms.getAnimations?.() ?? [];
     if (animations.length) await Promise.allSettled(animations.map(a => a.finished));
     terms.close();
     terms.classList.remove('entering');
     terms.inert = false;
     $('files').focus({preventScroll:true});
+  }
+
+  $('terms-language').onclick = () => {
+    setLocale(getLocale() === 'zh' ? 'en' : 'zh');
+    show(choosing);
   };
-  $('open-terms').onclick = show;
+  $('terms-decline').onclick = dismiss;
+  terms.oncancel = event => { event.preventDefault(); dismiss(); };
+  $('terms-return').onclick = () => {
+    $('terms-exit').hidden = true;
+    show();
+  };
+  $('terms-accept').onclick = () => {
+    if (terms.inert || choosing) return;
+    if (!pending()) return dismiss();
+    show(true);
+  };
+  $('open-terms').onclick = () => show();
   // A restored page has already cleared its CV on pagehide. Start a new visit.
   window.addEventListener('pagehide', () => document.body.classList.add('terms-pending'));
   window.addEventListener('pageshow', event => {

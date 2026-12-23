@@ -7,6 +7,7 @@ export const el = (name,cls='',text='') => {
   return node;
 };
 const paths = {
+  browser:'M3 4h18v16H3z M3 9h18 M6 6.5h.1 M9 6.5h.1',
   lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   file:'M5 3h6l3 3h7v14H3V3z',
   pen:'M4 16L16 4l4 4L8 20H4z M14 6l4 4',

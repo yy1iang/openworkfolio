@@ -69,21 +69,28 @@ const termsReady=async()=>{
   await wait('document.querySelector("#terms")?.open');
   assert.ok(await js('return document.querySelector(".layout").getClientRects().length===0 && !document.querySelector("#preview svg,#form input")'));
 };
-const acceptTerms=async()=>{
+const chooseStorage=async()=>{
   await termsReady();
+  await js('document.getElementById("terms-accept").click()');
+  await termsReady();
+  assert.equal(await js('return document.activeElement.id'),'terms-title');
+  assert.deepEqual(await js('return [...document.querySelectorAll(".storage-choice")].map(b=>b.id)'),['start-private','start-browser']);
+};
+const acceptTerms=async()=>{
+  await chooseStorage();
   const fade=await js(`
     const terms=document.getElementById('terms');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const agree=document.getElementById('terms-accept');
-    agree.click();
+    const choose=document.getElementById('start-private');
+    choose.click();
     if (reduced) return !terms.open;
     const motion=terms.getAnimations().find(a=>a.animationName==='terms-out');
     if (!motion) return false;
-    agree.click();
+    choose.click();
     terms.dispatchEvent(new Event('cancel',{cancelable:true}));
     return terms.open && terms.inert && motion.effect.getKeyframes().at(-1).opacity==='0';
   `);
-  assert.ok(fade,'Agreement fades once, or closes immediately with reduced motion');
+  assert.ok(fade,'Private entry fades once, or closes immediately with reduced motion');
   await wait('!document.getElementById("terms").open');
   assert.equal(await js('return document.activeElement.id'),'files');
   await ready();
@@ -108,11 +115,30 @@ try{
   await termsReady();
   assert.match(await js('return document.querySelector("#terms-content").textContent'), /Test provider/);
   assert.equal(await js('return document.activeElement.id'),'terms-title');
+  const clauses=()=>js('return [...document.querySelectorAll("#terms-content section p")].map(p=>p.textContent)');
+  assert.deepEqual(await clauses(),[
+    'OpenWorkfolio Lite does not store your CV on cloud servers.',
+    'When you use AI features, the content you submit is uploaded to Test provider for processing.'
+  ]);
   await shot('Terms');
   await js('document.getElementById("terms-language").click()');
   assert.equal(await js('return document.documentElement.lang'), 'zh-CN');
   assert.equal(await js('return document.querySelector("#terms-title").textContent'),'使用条款');
+  assert.deepEqual(await clauses(),[
+    'OpenWorkfolio Lite 不会将您的简历保存在云端。',
+    '使用 AI 功能时，您提交的内容会上传至 Test provider 进行处理。'
+  ]);
   await shot('TermsChinese');
+  await chooseStorage();
+  assert.match(await js('return document.querySelector("#terms-content").textContent'), /私密模式.*内存.*浏览器缓存.*仅保存在此浏览器中/);
+  await shot('ChooseStorage');
+  await js('document.getElementById("terms").dispatchEvent(new Event("cancel",{cancelable:true}))');
+  assert.equal(await js('return document.getElementById("terms-title").textContent'),'使用条款');
+  await chooseStorage();
+  await js('document.getElementById("terms-language").click()');
+  assert.match(await js('return document.querySelector("#terms-content").textContent'), /Private mode.*memory.*Browser cache/);
+  await js('document.getElementById("terms-language").click();document.getElementById("terms-decline").click()');
+  assert.equal(await js('return document.getElementById("terms-title").textContent'),'使用条款');
   await js('document.getElementById("terms-decline").click()');
   assert.ok(await js('return !document.getElementById("terms").open && document.activeElement.id==="terms-return" && !document.querySelector(".layout").clientWidth'));
   await js('document.getElementById("terms-return").click();document.getElementById("terms-language").click()');
@@ -513,6 +539,49 @@ try{
   await ready();
   assert.equal(await mode(),'private');
   assert.equal(await nameValue(),'Alex Chen');
+  const enterBrowser = async()=>{
+    await chooseStorage();
+    await click('#start-browser');
+    await wait('!document.getElementById("terms").open');
+    await ready();
+    assert.equal(await mode(),'browser');
+  };
+  await drive('/refresh',{});
+  await enterBrowser();
+  await setName('Cached locally');
+  await savedCV();
+  await drive('/refresh',{});
+  await enterBrowser();
+  assert.equal(await nameValue(),'Cached locally');
+  await click('#btn-new');
+  await click('#dialog-confirm');
+  await wait(`document.querySelector('#form [data-src="basics.name"] input').value===""`);
+  assert.equal(await mode(),'browser');
+  await setName('New browser CV');
+  await savedCV();
+  await openGallery();
+  assert.deepEqual(await js('return [...document.querySelectorAll(".cv-open strong")].map(s=>s.textContent)'),['New browser CV','Cached locally']);
+  await click('#modal button');
+  await drive('/refresh',{});
+  await acceptTerms();
+  assert.equal(await mode(),'private');
+  assert.equal(await nameValue(),'Alex Chen');
+  await setName('Memory only');
+  await drive('/refresh',{});
+  await enterBrowser();
+  assert.equal(await nameValue(),'New browser CV');
+  await drive('/refresh',{});
+  await chooseStorage();
+  await js('Object.defineProperty(window,"indexedDB",{value:undefined})');
+  await click('#start-browser');
+  await wait('document.querySelector(".choice-status").textContent.includes("Try again")');
+  await termsReady();
+  await click('#start-private');
+  await wait('!document.getElementById("terms").open');
+  await ready();
+  assert.equal(await mode(),'private');
+  assert.ok(!requests.some(url=>url.includes('Cached')||url.includes('Memory')));
+  console.log('Entry mode passed: browser resume, new CV, private isolation and unavailable storage');
   console.log('Storage passed: private, IndexedDB, thumbnails, copy, autosave, deletion, file fallback and reload');
   await js('document.getElementById("btn-tailor").click()');
   await shot('Tailor');

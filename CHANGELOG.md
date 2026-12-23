@@ -3,6 +3,11 @@
 The public editor launched as v2.2.0. Related changes are grouped into patch
 releases in the v2.2 series. The commit IDs below refer to the source history.
 
+## [v2.2.10] — 2026-12-23
+
+- Clarified local CV storage and optional cloud AI uploads in the English and Chinese terms.
+- Added a choice after agreement. Private mode keeps edits in memory. Browser cache mode resumes the most recently saved CV in this browser and autosaves changes locally.
+
 ## [v2.2.9] — 2026-12-23
 
 - Extended the transition from the terms dialog into the editor from 320 ms to 700 ms. Reduced motion still opens the editor immediately.
