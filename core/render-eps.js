@@ -1,10 +1,10 @@
 // EPS (Encapsulated PostScript) renderer — a third, genuinely vector format.
 // The whole document is emitted as one tall page (pages stacked), with fonts
 // re-encoded to ISO Latin-1 so accents render. Origin is flipped to bottom-left.
-import { flatten } from './layout.js?v=2.2.9';
-import { psName } from './fonts.js?v=2.2.9';
-import { toRgb } from './color.js?v=2.2.9';
-import { parseJpegDataURL } from './jpeg.js?v=2.2.9';
+import { flatten } from './layout.js?v=2.2.10';
+import { psName } from './fonts.js?v=2.2.10';
+import { toRgb } from './color.js?v=2.2.10';
+import { parseJpegDataURL } from './jpeg.js?v=2.2.10';
 
 // EPS only supports the base-14 PostScript fonts. Map any other family (custom
 // installed fonts, CJK) to the nearest base-14 face so EPS export never fails;

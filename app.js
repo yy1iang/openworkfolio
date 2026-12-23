@@ -1,26 +1,26 @@
-import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js?v=2.2.9';
-import {setupTerms} from './terms.js?v=2.2.9';
-import {setupStorage} from './storage-ui.js?v=2.2.9';
-import {serializeCV,readCV} from './storage.js?v=2.2.9';
-import {sample} from './sample.js?v=2.2.9';
-import {assist,aiPrivacy} from './ai.js?v=2.2.9';
-import {openProjects, clearProjects} from './projects.js?v=2.2.9';
-import {dialog, close, button, icon, el as node, t as label} from './ui.js?v=2.2.9';
-import { CHINESE_FONT_PRESETS } from './core/fonts.js?v=2.2.9';
-import { TEMPLATES, buildDoc } from './core/templates.js?v=2.2.9';
-import { PAGE_SIZES } from './core/layout.js?v=2.2.9';
-import { docToPages, docToSVG } from './core/render-svg.js?v=2.2.9';
-import { buildPDF } from './core/render-pdf.js?v=2.2.9';
-import { buildDOCX } from './core/render-docx.js?v=2.2.9';
-import { buildEPS } from './core/render-eps.js?v=2.2.9';
-import { buildPNG } from './core/render-png.js?v=2.2.9';
-import { getLocale, setLocale, t } from './i18n.js?v=2.2.9';
-import { createRichEditor } from './core/editor.js?v=2.2.9';
-import { el, $, debounce } from './ui/dom.js?v=2.2.9';
-import { initTheme, toggleTheme, syncThemeButton } from './ui/theme.js?v=2.2.9';
-import { createHistory } from './ui/history.js?v=2.2.9';
-import { renderDesignPane } from './ui/design-pane.js?v=2.2.9';
-import { createPreviewCanvas } from './ui/preview-canvas.js?v=2.2.9';
+import {SECTION_SCHEMAS, uid, empty, keywords} from './model.js?v=2.2.10';
+import {setupTerms} from './terms.js?v=2.2.10';
+import {setupStorage} from './storage-ui.js?v=2.2.10';
+import {serializeCV,readCV,openBrowserCV} from './storage.js?v=2.2.10';
+import {sample} from './sample.js?v=2.2.10';
+import {assist,aiPrivacy} from './ai.js?v=2.2.10';
+import {openProjects, clearProjects} from './projects.js?v=2.2.10';
+import {dialog, close, button, icon, el as node, t as label} from './ui.js?v=2.2.10';
+import { CHINESE_FONT_PRESETS } from './core/fonts.js?v=2.2.10';
+import { TEMPLATES, buildDoc } from './core/templates.js?v=2.2.10';
+import { PAGE_SIZES } from './core/layout.js?v=2.2.10';
+import { docToPages, docToSVG } from './core/render-svg.js?v=2.2.10';
+import { buildPDF } from './core/render-pdf.js?v=2.2.10';
+import { buildDOCX } from './core/render-docx.js?v=2.2.10';
+import { buildEPS } from './core/render-eps.js?v=2.2.10';
+import { buildPNG } from './core/render-png.js?v=2.2.10';
+import { getLocale, setLocale, t } from './i18n.js?v=2.2.10';
+import { createRichEditor } from './core/editor.js?v=2.2.10';
+import { el, $, debounce } from './ui/dom.js?v=2.2.10';
+import { initTheme, toggleTheme, syncThemeButton } from './ui/theme.js?v=2.2.10';
+import { createHistory } from './ui/history.js?v=2.2.10';
+import { renderDesignPane } from './ui/design-pane.js?v=2.2.10';
+import { createPreviewCanvas } from './ui/preview-canvas.js?v=2.2.10';
 
 const sampleData = () => sample(getLocale() === 'zh');
 const newSection = type => ({type, id:uid(), title:SECTION_SCHEMAS[type].label, items:[SECTION_SCHEMAS[type].blank()]});
@@ -936,8 +936,8 @@ function jumpToSrc(src) {
   setTimeout(() => target.classList.remove('src-flash'), 1800);
 }
 
-function init() {
-  state = sampleData();
+function init(session) {
+  state = session?.doc ?? sampleData();
   initTheme($('btn-theme'), t);
   history.reset(state);
   previewCanvas = createPreviewCanvas({
@@ -954,7 +954,7 @@ function init() {
   storage = setupStorage({
     getCV:()=>state, reset, slug, flash, clearTab, confirm:confirmDialog,
     downloadJSON:saveJSON, thumbnail:doc=>docToPages(currentDoc(doc))[0]
-  });
+  }, session);
   applyShellLocale();
   initMenus();
   initLayoutDivider();
@@ -1026,7 +1026,7 @@ function init() {
     }
   };
   $('privacy').onclick=()=>dialog(label('Privacy','隐私说明'),
-    node('p','',label('Each visit starts private. Browser autosave and file saving are optional. Projects outside the CV and undo history stay in this tab.','每次访问默认开启私密会话。可选择浏览器或本地文件保存。简历之外的项目及撤销历史仅保留在当前标签页。')),
+    node('p','',label('Lite does not store your CV in the cloud. Choose private mode, browser autosave or a local file. Projects outside the CV and undo history stay in this tab.','Lite 不会将您的简历保存在云端。您可以选择私密模式、浏览器自动保存或本地文件。简历之外的项目及撤销历史仅保留在当前标签页。')),
     node('p','',label('Browser CVs are unencrypted and shared with pages on this same origin. Use Storage & CVs to delete them. Delete downloaded files separately on your device.','浏览器简历未加密，同源页面可以访问。请在“存储与简历”中删除它们。下载的文件需在设备上另行删除。')),
     node('p','',aiPrivacy()));
   document.addEventListener('keydown',e=>{
@@ -1163,4 +1163,4 @@ function openTailor(){
     }
   });
 }
-setupTerms(init);
+setupTerms(init, () => openBrowserCV(sampleData));

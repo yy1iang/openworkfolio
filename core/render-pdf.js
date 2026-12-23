@@ -1,10 +1,10 @@
 // Vector PDF with local TrueType subsetting and searchable text.
-import { DEFAULT_CJK, cjkFontSpec, psName, presetGeneric } from './fonts.js?v=2.2.9';
-import { toRgb } from './color.js?v=2.2.9';
-import { runWidth } from './measure.js?v=2.2.9';
-import { loadCJK, loadEmbeddable } from './cjk-embed.js?v=2.2.9';
-import { parseJpegDataURL } from './jpeg.js?v=2.2.9';
-import { safeLinkUrl } from './url.js?v=2.2.9';
+import { DEFAULT_CJK, cjkFontSpec, psName, presetGeneric } from './fonts.js?v=2.2.10';
+import { toRgb } from './color.js?v=2.2.10';
+import { runWidth } from './measure.js?v=2.2.10';
+import { loadCJK, loadEmbeddable } from './cjk-embed.js?v=2.2.10';
+import { parseJpegDataURL } from './jpeg.js?v=2.2.10';
+import { safeLinkUrl } from './url.js?v=2.2.10';
 
 const BASE14 = new Set(['sans', 'serif', 'mono']);
 

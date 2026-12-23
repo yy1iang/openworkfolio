@@ -4,8 +4,8 @@
 // pipeline (markdown.js → layout.js → renderers) stays the single source of
 // truth. Formatting uses document.execCommand, which every current browser
 // still supports for contenteditable and gives us native undo/redo for free.
-import { safeLinkUrl } from './url.js?v=2.2.9';
-import { parseInline, parseBlocks } from './markdown.js?v=2.2.9';
+import { safeLinkUrl } from './url.js?v=2.2.10';
+import { parseInline, parseBlocks } from './markdown.js?v=2.2.10';
 
 // ---- markdown → HTML (populate the editor) --------------------------------
 

@@ -1,5 +1,5 @@
 // Local destinations only. No database is opened until the user chooses browser storage.
-import {fromJSON} from './model.js?v=2.2.9';
+import {fromJSON} from './model.js?v=2.2.10';
 
 export function serializeCV(doc) {
   const data = JSON.stringify(doc, null, 2);
@@ -15,6 +15,20 @@ export async function readCV(file) {
   if (file.size > 2000000) throw Error('size');
   const data = await file.text();
   return {data, doc:fromJSON(data)};
+}
+
+// Only an explicit browser-mode choice may read an existing CV on startup.
+export async function openBrowserCV(makeSample) {
+  const store = browserStore();
+  try {
+    const [latest] = await store.list();
+    if (latest) return {store, entry:latest, doc:fromJSON(latest.data)};
+    const doc = makeSample();
+    return {store, entry:await store.create(serializeCV(doc)), doc};
+  } catch (error) {
+    store.disconnect();
+    throw error;
+  }
 }
 
 // Every change checks the last revision in the same transaction as its write.

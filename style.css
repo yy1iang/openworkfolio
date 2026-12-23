@@ -200,12 +200,31 @@ body.terms-pending, #terms.entering::backdrop {
 #terms-content:focus-visible {outline-offset:-4px}
 .terms-section {display:flex;gap:14px;align-items:flex-start}
 .terms-section + .terms-section {margin-top:19px}
-.terms-section svg {
+.terms-section svg, .storage-choice svg {
   flex:none;width:34px;height:34px;padding:8px;
   color:var(--primary);background:var(--primary-soft);border-radius:10px;
 }
 .terms-section h2 {font-size:14px;margin:0 0 4px;font-weight:650}
 .terms-section p, #terms-exit-copy {font-size:14px;line-height:1.55;color:var(--ink-2);margin:0}
+.storage-choice {
+  display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  cursor:pointer;text-align:left;color:var(--ink);font-size:14px;
+}
+.storage-choice + .storage-choice {margin-top:12px}
+.storage-choice:is(:hover,:focus-visible) {border-color:var(--primary);background:var(--primary-soft)}
+.storage-choice strong {display:block;margin-bottom:4px;font-weight:650;font-size:15px}
+.storage-choice span span {display:block;color:var(--ink-2);line-height:1.5}
+.storage-choice::after {
+  content:"";align-self:center;flex:none;width:7px;height:7px;margin-right:3px;
+  border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)
+}
+.choice-status {font-size:14px;color:var(--ink-2);margin:14px 0 0}
+.choice-status:empty {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .storage-choice {animation:choice-in 350ms ease-out}
+  @keyframes choice-in {from {opacity:0;translate:0 5px}}
+}
 .terms-actions {border-top:1px solid var(--border);padding:18px var(--pad);justify-content:flex-end;gap:10px}
 .terms-actions .btn, #terms-return {min-height:40px;padding:9px 16px;font-size:14px}
 #terms-exit {margin:auto;text-align:center;padding:30px}
@@ -218,7 +237,9 @@ body.terms-pending, #terms.entering::backdrop {
   .terms-section {gap:10px}
   .terms-section + .terms-section {margin-top:14px}
   #terms-content {padding-block:16px 20px}
-  .terms-section p {font-size:13px}
+  .storage-choice {padding:12px;gap:9px}
+  .storage-choice svg {width:28px;height:28px;padding:6px}
+  .terms-section p, .storage-choice {font-size:13px}
   .terms-actions {padding-block:12px}
   .terms-actions .btn {padding-inline:12px;font-size:13px}
 }

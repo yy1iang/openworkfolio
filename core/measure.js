@@ -1,6 +1,6 @@
 // Text measurement + word wrapping, using a canvas 2D context so that measured
 // widths match what the browser paints in the SVG preview.
-import { cssFont } from './fonts.js?v=2.2.9';
+import { cssFont } from './fonts.js?v=2.2.10';
 
 let ctx = null;
 function context() {

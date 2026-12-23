@@ -1,6 +1,6 @@
 // PNG export (raster) — rasterizes the document SVG via an offscreen canvas.
 // Offered as a convenience alongside the vector formats.
-import { docToSVG } from './render-svg.js?v=2.2.9';
+import { docToSVG } from './render-svg.js?v=2.2.10';
 
 export function buildPNG(doc, scale = 2) {
   return new Promise((resolve, reject) => {

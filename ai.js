@@ -1,7 +1,7 @@
-import {t as translate} from './i18n.js?v=2.2.9';
-import {workerURL,providerName} from './config.js?v=2.2.9';
-import {redact,SECTION_SCHEMAS} from './model.js?v=2.2.9';
-import {$,el,t,row,space,dialog,button,close} from './ui.js?v=2.2.9';
+import {t as translate} from './i18n.js?v=2.2.10';
+import {workerURL,providerName} from './config.js?v=2.2.10';
+import {redact,SECTION_SCHEMAS} from './model.js?v=2.2.10';
+import {$,el,t,row,space,dialog,button,close} from './ui.js?v=2.2.10';
 
 export function aiPrivacy() {
   if (!workerURL) return t('AI is off. Editing and exports work in this browser.',
