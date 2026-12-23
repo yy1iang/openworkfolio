@@ -165,8 +165,8 @@ body {grid-template-columns:minmax(0,1fr)}
 
 /* The first paint and the declined state both keep the editor out of view. */
 body.terms-pending > :is(.topbar,.layout,.icp-footer,#toast) {display:none!important}
-body.terms-pending {
-  grid-template-rows:1fr;
+body.terms-pending {grid-template-rows:1fr}
+body.terms-pending, #terms.entering::backdrop {
   background:radial-gradient(ellipse at 20% 0%,#e3ebff,transparent 63%),
              radial-gradient(ellipse at 92% 100%,#deeee9,transparent 55%),#f6f6f5;
 }
@@ -183,6 +183,12 @@ body.terms-pending {
 #terms[open] {display:flex;flex-direction:column}
 #terms::backdrop {background:rgba(22,23,28,.44)}
 .terms-pending #terms::backdrop {background:transparent}
+@media (prefers-reduced-motion:no-preference) {
+  #terms.entering {animation:terms-out 320ms ease-out both;pointer-events:none}
+  #terms.entering::backdrop {animation:workspace-reveal 320ms ease-in-out both}
+}
+@keyframes terms-out {65%,100% {opacity:0}}
+@keyframes workspace-reveal {0%,20% {opacity:1} 100% {opacity:0}}
 .terms-header {padding:24px var(--pad) 0}
 .terms-row, #terms-brand {display:flex;align-items:center;justify-content:space-between;gap:6px}
 #terms-brand .wordmark {width:clamp(128px,33vw,164px);margin-left:-7px}

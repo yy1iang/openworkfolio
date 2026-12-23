@@ -3,6 +3,10 @@
 The public editor launched as v2.2.0. Related changes are grouped into patch
 releases in the v2.2 series. The commit IDs below refer to the source history.
 
+## [v2.2.8] — 2026-12-23
+
+- Agreeing to the terms now fades the dialog into the Lite editor. The editor opens immediately when reduced motion is enabled.
+
 ## [v2.2.7] — 2026-12-23
 
 - Added English and Chinese Terms & Conditions before entering Lite. Acceptance lasts for the current visit. You can read the terms again from the workspace menu.

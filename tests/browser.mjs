@@ -63,6 +63,7 @@ const shot=async name=>{
   await new Promise(r=>setTimeout(r,280));
   await writeFile(process.env.SHOTS+'/'+name+'.png',Buffer.from(await drive('/screenshot'),'base64'));
 };
+const reducedMotion=process.env.REDUCED_MOTION==='1';
 const ready=()=>wait('document.querySelector("#preview svg") && document.fonts.status==="loaded"');
 const termsReady=async()=>{
   await wait('document.querySelector("#terms")?.open');
@@ -70,7 +71,21 @@ const termsReady=async()=>{
 };
 const acceptTerms=async()=>{
   await termsReady();
-  await js('document.getElementById("terms-accept").click()');
+  const fade=await js(`
+    const terms=document.getElementById('terms');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const agree=document.getElementById('terms-accept');
+    agree.click();
+    if (reduced) return !terms.open;
+    const motion=terms.getAnimations().find(a=>a.animationName==='terms-out');
+    if (!motion) return false;
+    agree.click();
+    terms.dispatchEvent(new Event('cancel',{cancelable:true}));
+    return terms.open && terms.inert && motion.effect.getKeyframes().at(-1).opacity==='0';
+  `);
+  assert.ok(fade,'Agreement fades once, or closes immediately with reduced motion');
+  await wait('!document.getElementById("terms").open');
+  assert.equal(await js('return document.activeElement.id'),'files');
   await ready();
 };
 const checkVersion=async()=>{
@@ -86,7 +101,8 @@ const checkVersion=async()=>{
 };
 const sizes=(width,height)=>drive('/window/rect',{width,height});
 try{
-  session='/session/'+(await drive('/session',{capabilities:{alwaysMatch:{browserName:'firefox','moz:firefoxOptions':{args:['-headless'],prefs:{'intl.accept_languages':'en-US'}}}}})).sessionId;
+  session='/session/'+(await drive('/session',{capabilities:{alwaysMatch:{browserName:'firefox','moz:firefoxOptions':{args:['-headless'],prefs:{'intl.accept_languages':'en-US','ui.prefersReducedMotion':reducedMotion?1:0}}}}})).sessionId;
+  assert.equal(await js("return matchMedia('(prefers-reduced-motion: reduce)').matches"),reducedMotion);
   await sizes(1540,1150);
   await drive('/url',{url:origin+'/openworkfolio/'});
   await termsReady();
@@ -112,7 +128,7 @@ try{
   assert.ok(await js('return document.getElementById("terms").open && document.getElementById("terms-decline").hidden'));
   await js('document.getElementById("terms-accept").click()');
   assert.ok(await js('return !document.querySelector("#terms").open && document.activeElement.id==="btn-account-menu"'));
-  console.log('Terms passed: first visit, bilingual copy, decline, Escape, no storage, acceptance and review');
+  console.log('Terms passed: first visit, bilingual copy, decline, Escape, no storage, acceptance transition and review');
   await js(`window.inputFor=key=>document.querySelector('#form [data-src="'+key+'"] input, #form [data-src="'+key+'"] .rich-input');`);
   await ready();
   await js('document.getElementById("btn-export-menu").click()');
@@ -160,6 +176,8 @@ try{
   await js('document.querySelector("#modal button").click()');
   await js('document.getElementById("btn-language").click();document.getElementById("tab-design").click()');
   assert.equal(await firstTitle(),'Career history');
+  // Changing the language can rebuild the toolbar before the debounced history update.
+  await wait('!document.getElementById("btn-undo").disabled');
   await js('document.getElementById("btn-undo").click()');
   assert.equal(await firstTitle(),'Experience');
   await js('document.getElementById("btn-redo").click()');
@@ -252,7 +270,7 @@ try{
   holdResponse=Promise.withResolvers();
   try {
     await js('document.querySelectorAll("dialog textarea")[1].value="UI design";document.getElementById("send").click()');
-    assert.deepEqual(await ring(),{animated:true,colorful:true});
+    assert.deepEqual(await ring(),{animated:!reducedMotion,colorful:true});
     await shot('Polishing');
   } finally {
     holdResponse.resolve();
@@ -275,7 +293,7 @@ try{
   holdResponse=Promise.withResolvers();
   try {
     await js("document.getElementById('send').click()");
-    assert.deepEqual(await ring(),{animated:true,colorful:true});
+    assert.deepEqual(await ring(),{animated:!reducedMotion,colorful:true});
     await js('document.querySelector("dialog button").click()');
     assert.deepEqual(await ring(),idle);
   } finally {
