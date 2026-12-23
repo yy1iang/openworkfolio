@@ -1,4 +1,4 @@
-import {empty, uid} from './model.js?v=2.2.8';
+import {empty, uid} from './model.js?v=2.2.9';
 
 export function sample(zh) {
   const cv = empty();

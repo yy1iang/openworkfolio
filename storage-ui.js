@@ -1,6 +1,6 @@
-import {browserStore, readCV, serializeCV, writeCV} from './storage.js?v=2.2.8';
-import {empty,fromJSON} from './model.js?v=2.2.8';
-import {$,button,close,dialog,el,icon,row,space,t} from './ui.js?v=2.2.8';
+import {browserStore, readCV, serializeCV, writeCV} from './storage.js?v=2.2.9';
+import {empty,fromJSON} from './model.js?v=2.2.9';
+import {$,button,close,dialog,el,icon,row,space,t} from './ui.js?v=2.2.9';
 
 const picker = {types:[{description:'OpenWorkfolio JSON',accept:{'application/json':['.json']}}]};
 const names = () => ({

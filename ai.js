@@ -1,13 +1,13 @@
-import {t as translate} from './i18n.js?v=2.2.8';
-import {workerURL,providerName} from './config.js?v=2.2.8';
-import {redact,SECTION_SCHEMAS} from './model.js?v=2.2.8';
-import {$,el,t,row,space,dialog,button,close} from './ui.js?v=2.2.8';
+import {t as translate} from './i18n.js?v=2.2.9';
+import {workerURL,providerName} from './config.js?v=2.2.9';
+import {redact,SECTION_SCHEMAS} from './model.js?v=2.2.9';
+import {$,el,t,row,space,dialog,button,close} from './ui.js?v=2.2.9';
 
 export function aiPrivacy() {
   if (!workerURL) return t('AI is off. Editing and exports work in this browser.',
     'AI 未启用。编辑和导出均在此浏览器中完成。');
   return t(`Only the selected text and optional job description go to ${providerName} when you press Send.`,
-    `点击发送后，仅选中的文字和可选的岗位描述会提交给 ${providerName}。`);
+    `点击“发送”后，系统仅向 ${providerName} 提交您选中的文字和职位描述（选填）。`);
 }
 
 export function assist(input,basics,drawer=null) {

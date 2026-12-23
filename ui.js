@@ -1,4 +1,4 @@
-import {getLocale} from './i18n.js?v=2.2.8';
+import {getLocale} from './i18n.js?v=2.2.9';
 export const $ = id => document.getElementById(id);
 export const el = (name,cls='',text='') => {
   const node = document.createElement(name);

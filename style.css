@@ -184,8 +184,8 @@ body.terms-pending, #terms.entering::backdrop {
 #terms::backdrop {background:rgba(22,23,28,.44)}
 .terms-pending #terms::backdrop {background:transparent}
 @media (prefers-reduced-motion:no-preference) {
-  #terms.entering {animation:terms-out 320ms ease-out both;pointer-events:none}
-  #terms.entering::backdrop {animation:workspace-reveal 320ms ease-in-out both}
+  #terms.entering {animation:terms-out 700ms ease-out both;pointer-events:none}
+  #terms.entering::backdrop {animation:workspace-reveal 700ms ease-in-out both}
 }
 @keyframes terms-out {65%,100% {opacity:0}}
 @keyframes workspace-reveal {0%,20% {opacity:1} 100% {opacity:0}}

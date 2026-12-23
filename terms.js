@@ -1,6 +1,6 @@
-import {getLocale, setLocale} from './i18n.js?v=2.2.8';
-import {$, el, icon, t} from './ui.js?v=2.2.8';
-import {aiPrivacy} from './ai.js?v=2.2.8';
+import {getLocale, setLocale} from './i18n.js?v=2.2.9';
+import {$, el, icon, t} from './ui.js?v=2.2.9';
+import {aiPrivacy} from './ai.js?v=2.2.9';
 
 // Acceptance belongs to this visit only. No saved flag or remote consent log.
 export function setupTerms(enter) {
@@ -29,15 +29,15 @@ export function setupTerms(enter) {
     $('terms-language').textContent = zh ? 'English' : '中文';
     $('terms-language').lang = zh ? 'en' : 'zh-CN';
     $('terms-content').replaceChildren(
-      section('profile', t('Your content', '你的内容'),
+      section('profile', t('Your content', '简历内容'),
         t('Only use information you have permission to include. You’re responsible for the accuracy of your résumé.',
-          '请仅使用你有权使用的信息，并对简历内容的准确性负责。')),
-      section('lock', t('Private by default', '默认开启私密会话'),
+          '请确保您有权使用所填信息，并对简历内容的准确性负责。')),
+      section('lock', t('Private by default', '隐私与保存'),
         t('Unsaved edits disappear when you reload or leave. You can save to a file or opt into browser storage. Browser copies are unencrypted, so avoid shared devices.',
-          '刷新或离开页面后，未保存的修改将丢失。你可以保存到文件，或选择存入浏览器。浏览器中的副本未经加密，请避免在共用设备上保存。')),
-      section('ai', t('Optional AI tools', '可选的 AI 功能'), aiPrivacy() + t(
+          '默认使用私密会话。刷新或离开页面后，未保存的修改将丢失。您可以将简历保存为文件，或保存在浏览器中。浏览器中的副本未经加密，建议仅在个人设备上使用此功能。')),
+      section('ai', t('Optional AI tools', 'AI 辅助写作（可选）'), aiPrivacy() + t(
         ' Remove sensitive details before sending. Check suggestions for errors before using them.',
-        '发送前请删除敏感信息，使用前请核实 AI 建议。'))
+        '发送前请删除敏感信息。采纳 AI 建议前，请核实内容是否准确。'))
     );
     $('terms-decline').hidden = !first;
     $('terms-accept').textContent = first ? t('Agree and continue', '同意并继续') : t('Close', '关闭');
@@ -49,9 +49,9 @@ export function setupTerms(enter) {
   function dismiss() {
     terms.close();
     if (pending()) {
-      $('terms-exit-title').textContent = t('The editor is closed', '编辑器未开启');
-      $('terms-exit-copy').textContent = t('You can close this tab or review the terms again.', '你可以关闭此标签页，或重新查看使用条款。');
-      $('terms-return').textContent = t('Review terms', '重新查看条款');
+      $('terms-exit-title').textContent = t('The editor is closed', '您尚未同意使用条款');
+      $('terms-exit-copy').textContent = t('You can close this tab or review the terms again.', '如需进入编辑器，请先阅读并同意使用条款。您也可以直接关闭此标签页。');
+      $('terms-return').textContent = t('Review terms', '重新阅读条款');
       $('terms-exit').hidden = false;
       $('terms-return').focus();
     } else {
