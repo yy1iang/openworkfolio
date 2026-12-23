@@ -5,7 +5,7 @@
 // Coordinate system: origin top-left, y grows downward, units are points (pt).
 // Text primitives store the baseline y. Renderers that need bottom-left origin
 // (PDF/EPS) flip y themselves.
-import { wrapText, textWidth, breakClusters } from './measure.js?v=2.2.7';
+import { wrapText, textWidth, breakClusters } from './measure.js?v=2.2.8';
 
 export const PAGE_SIZES = {
   A4: { w: 595.28, h: 841.89 },

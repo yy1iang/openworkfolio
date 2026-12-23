@@ -1,5 +1,5 @@
 // Local destinations only. No database is opened until the user chooses browser storage.
-import {fromJSON} from './model.js?v=2.2.7';
+import {fromJSON} from './model.js?v=2.2.8';
 
 export function serializeCV(doc) {
   const data = JSON.stringify(doc, null, 2);

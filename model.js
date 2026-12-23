@@ -1,4 +1,4 @@
-import {CHINESE_FONT_PRESETS, DEFAULT_CJK} from './core/fonts.js?v=2.2.7';
+import {CHINESE_FONT_PRESETS, DEFAULT_CJK} from './core/fonts.js?v=2.2.8';
 
 let uidCounter = 0;
 export function uid() {

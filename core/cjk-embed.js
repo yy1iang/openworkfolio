@@ -1,4 +1,4 @@
-import { chinesePreset, DEFAULT_CJK } from './fonts.js?v=2.2.7';
+import { chinesePreset, DEFAULT_CJK } from './fonts.js?v=2.2.8';
 
 // The subset is a valid sfnt containing only the glyphs actually used, suitable
 // for a PDF CIDFontType2 / Identity-H descendant font with CIDToGIDMap=Identity.

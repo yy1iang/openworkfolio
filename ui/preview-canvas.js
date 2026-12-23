@@ -1,7 +1,7 @@
 // Interactive CV Preview Canvas: renders SVG pages, zoom controls, page-budget
 // fill indicator, and hover-to-edit provenance navigation.
-import { docToPages } from '../core/render-svg.js?v=2.2.7';
-import { el } from './dom.js?v=2.2.7';
+import { docToPages } from '../core/render-svg.js?v=2.2.8';
+import { el } from './dom.js?v=2.2.8';
 
 function estimateLastPageFill(doc) {
   const pages = doc?.pages || [];

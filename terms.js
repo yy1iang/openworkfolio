@@ -1,6 +1,6 @@
-import {getLocale, setLocale} from './i18n.js?v=2.2.7';
-import {$, el, icon, t} from './ui.js?v=2.2.7';
-import {aiPrivacy} from './ai.js?v=2.2.7';
+import {getLocale, setLocale} from './i18n.js?v=2.2.8';
+import {$, el, icon, t} from './ui.js?v=2.2.8';
+import {aiPrivacy} from './ai.js?v=2.2.8';
 
 // Acceptance belongs to this visit only. No saved flag or remote consent log.
 export function setupTerms(enter) {
@@ -64,16 +64,28 @@ export function setupTerms(enter) {
     show();
   };
   $('terms-decline').onclick = dismiss;
-  terms.oncancel = event => { event.preventDefault(); dismiss(); };
+  terms.oncancel = event => {
+    event.preventDefault();
+    if (!terms.inert) dismiss();
+  };
   $('terms-return').onclick = () => {
     $('terms-exit').hidden = true;
     show();
   };
-  $('terms-accept').onclick = () => {
+  $('terms-accept').onclick = async () => {
+    if (terms.inert) return;
     if (!pending()) return dismiss();
-    terms.close();
+
+    // Render behind the modal so its backdrop can fade straight into the editor.
+    terms.inert = true;
+    terms.classList.add('entering');
     document.body.classList.remove('terms-pending');
     enter();
+    const animations = terms.getAnimations?.() ?? [];
+    if (animations.length) await Promise.allSettled(animations.map(a => a.finished));
+    terms.close();
+    terms.classList.remove('entering');
+    terms.inert = false;
     $('files').focus({preventScroll:true});
   };
   $('open-terms').onclick = show;
